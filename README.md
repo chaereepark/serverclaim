@@ -57,6 +57,8 @@ For the desktop dock launcher add the `desktop` extra: `uv tool install "serverc
 
 ```sh
 serverclaim init --from-ssh-config   # hosts from ~/.ssh/config
+# then give hosts a sim_rank / train_rank in ~/.config/serverclaim/servers.json,
+# or pick / wait will never offer them (lower rank = preferred)
 serverclaim collector install        # probe every minute (systemd timer or crontab)
 serverclaim doctor                   # checks ssh, collector, cache; says what to fix
 
@@ -116,7 +118,7 @@ Or go further with the MCP server (`claude mcp add --scope user serverclaim -- s
 <img src="docs/architecture.svg" alt="Hosts are probed by the collector over ssh every minute; results go to a cache of JSON files; the dashboard, CLI and agent sessions read the cache" width="100%">
 
 - **One writer.** Only the collector probes hosts (in parallel, over SSH) and writes `~/.cache/serverclaim/`. Everyone else reads the cache, so ten sessions asking at once cost nothing.
-- **Rules, not agents.** Process patterns in `rules.json` classify SIM / TRAIN / BUILD; stdout is read through `/proc/<pid>/fd/1`.
+- **Rules, not agents.** Process patterns in `rules.json` classify TRAIN / EVAL / DATA / SIM / BUILD; stdout is read through `/proc/<pid>/fd/1`.
 - **Debounced.** `DOWN` and `IDLE` need two probes in a row, so the gap between batch runs does not end a job.
 
 ## Limitations

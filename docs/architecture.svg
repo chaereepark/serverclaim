@@ -1,90 +1,178 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" font-family="Arial, 'Helvetica Neue', Helvetica, 'Liberation Sans', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7d90ba"/>
     </marker>
-    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8fab"/>
     </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151b26"/>
+      <stop offset="1" stop-color="#10151d"/>
+    </linearGradient>
+    <style>
+      .card { fill: #1b2331; stroke: #2c3648; stroke-width: 1.5; }
+      .t { fill: #e6e9ef; font-size: 17px; font-weight: 700; }
+      .s { fill: #9aa4b6; font-size: 13px; }
+      .m { fill: #c9d1dd; font-size: 13px; font-family: ui-monospace, 'SFMono-Regular', 'DejaVu Sans Mono', Menlo, monospace; }
+      .h { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; }
+      .lbl { fill: #aab4c6; font-size: 12.5px; }
+    </style>
   </defs>
-  <rect x="0" y="0" width="1000" height="470" rx="16" fill="#ffffff"/>
+
+  <rect width="1200" height="640" rx="22" fill="url(#bg)"/>
 
   <!-- column headers -->
-  <text x="30" y="50" font-size="16" font-weight="700" fill="#0f172a">Hosts</text>
-  <text x="280" y="50" font-size="16" font-weight="700" fill="#0f172a">Collector</text>
-  <text x="530" y="50" font-size="16" font-weight="700" fill="#0f172a">Cache</text>
-  <text x="780" y="50" font-size="16" font-weight="700" fill="#0f172a">Readers</text>
-
-  <!-- hosts -->
-  <g>
-    <rect x="30" y="80" width="190" height="76" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="44" y="106" font-size="14" font-weight="700" fill="#0f172a">workstation</text>
-    <text x="44" y="128" font-size="12" fill="#475569">local bash</text>
-    <text x="44" y="144" font-size="12" fill="#475569">ps · /proc · nvidia-smi</text>
-
-    <rect x="30" y="170" width="190" height="76" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="44" y="196" font-size="14" font-weight="700" fill="#0f172a">gpu-1 … gpu-n</text>
-    <text x="44" y="218" font-size="12" fill="#475569">ssh, key auth</text>
-    <text x="44" y="234" font-size="12" fill="#475569">training jobs, GPU users</text>
-
-    <rect x="30" y="260" width="190" height="76" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="44" y="286" font-size="14" font-weight="700" fill="#0f172a">sim-1 … sim-n</text>
-    <text x="44" y="308" font-size="12" fill="#475569">ssh + docker exec</text>
-    <text x="44" y="324" font-size="12" fill="#475569">simulator runs, run logs</text>
+  <g class="h">
+    <text x="40" y="52" fill="#56b6c2">① HOSTS</text>
+    <text x="330" y="52" fill="#c3a0f0">② COLLECTOR</text>
+    <text x="640" y="52" fill="#ffd27a">③ CACHE</text>
+    <text x="920" y="52" fill="#98e2a0">④ READERS</text>
   </g>
 
-  <!-- collector (accent) -->
-  <rect x="280" y="138" width="190" height="140" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="294" y="164" font-size="14" font-weight="700" fill="#1e3a8a">serverclaim --collect</text>
-  <text x="294" y="188" font-size="12" fill="#1e3a8a">timer or cron, every 60 s</text>
-  <text x="294" y="206" font-size="12" fill="#1e3a8a">1 probe per host, parallel</text>
-  <text x="294" y="224" font-size="12" fill="#1e3a8a">SIM/TRAIN/JOB/BUILD/IDLE</text>
-  <text x="294" y="242" font-size="12" fill="#1e3a8a">progress, ETA, stall</text>
-  <text x="294" y="260" font-size="12" fill="#1e3a8a">OK / FAIL on job end</text>
+  <!-- ① hosts -->
+  <g>
+    <rect class="card" x="40" y="72" width="230" height="96" rx="14"/>
+    <rect x="58" y="92" width="34" height="24" rx="4" fill="none" stroke="#56b6c2" stroke-width="2.5"/>
+    <rect x="70" y="117" width="10" height="5" fill="#56b6c2"/>
+    <text class="t" x="106" y="110">workstation</text>
+    <text class="s" x="58" y="142">local bash, no ssh</text>
+    <text class="m" x="58" y="158">ps · /proc · nvidia-smi</text>
 
-  <!-- cache -->
-  <rect x="530" y="80" width="190" height="256" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="544" y="106" font-size="14" font-weight="700" fill="#0f172a">~/.cache/serverclaim</text>
-  <text x="544" y="138" font-size="12" fill="#0f172a">latest.json</text>
-  <text x="544" y="154" font-size="12" fill="#64748b">last snapshot</text>
-  <text x="544" y="182" font-size="12" fill="#0f172a">history.jsonl</text>
-  <text x="544" y="198" font-size="12" fill="#64748b">12 h of status</text>
-  <text x="544" y="226" font-size="12" fill="#0f172a">events.jsonl</text>
-  <text x="544" y="242" font-size="12" fill="#64748b">changes, outcomes, stalls</text>
-  <text x="544" y="270" font-size="12" fill="#0f172a">claims.json · waiters.json</text>
-  <text x="544" y="286" font-size="12" fill="#64748b">reservations, wait queue</text>
-  <text x="544" y="314" font-size="12" fill="#64748b">file locks, one writer</text>
+    <rect class="card" x="40" y="184" width="230" height="96" rx="14"/>
+    <rect x="58" y="202" width="34" height="9" rx="2" fill="#56b6c2"/>
+    <rect x="58" y="214" width="34" height="9" rx="2" fill="#56b6c2" opacity="0.7"/>
+    <rect x="58" y="226" width="34" height="9" rx="2" fill="#56b6c2" opacity="0.45"/>
+    <text class="t" x="106" y="222">gpu-1 … gpu-n</text>
+    <text class="s" x="58" y="254">training, eval, data jobs</text>
+    <text class="m" x="58" y="270">ssh, key auth</text>
 
-  <!-- readers -->
-  <rect x="780" y="80" width="190" height="76" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="794" y="106" font-size="14" font-weight="700" fill="#0f172a">dashboard</text>
-  <text x="794" y="128" font-size="12" fill="#475569">Textual TUI, one card</text>
-  <text x="794" y="144" font-size="12" fill="#475569">per server</text>
+    <rect class="card" x="40" y="296" width="230" height="96" rx="14"/>
+    <circle cx="75" cy="325" r="14" fill="none" stroke="#56b6c2" stroke-width="2.5"/>
+    <path d="M65 325 Q75 312 85 325 Q75 338 65 325 Z" fill="#56b6c2" opacity="0.7"/>
+    <text class="t" x="106" y="334">sim-1 … sim-n</text>
+    <text class="s" x="58" y="366">simulator runs in Docker</text>
+    <text class="m" x="58" y="382">ssh + docker exec</text>
+  </g>
 
-  <rect x="780" y="170" width="190" height="76" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="794" y="196" font-size="14" font-weight="700" fill="#0f172a">CLI</text>
-  <text x="794" y="218" font-size="12" fill="#475569">--brief · status · log</text>
-  <text x="794" y="234" font-size="12" fill="#475569">--tsv · --json · code</text>
+  <!-- ① → ② -->
+  <path d="M272 120 C 300 120, 300 200, 326 210" stroke="#7d90ba" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M272 232 L 326 232" stroke="#7d90ba" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M272 344 C 300 344, 300 264, 326 254" stroke="#7d90ba" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="276" y="414">1 bash probe</text>
+  <text class="lbl" x="276" y="430">per host, parallel</text>
 
-  <rect x="780" y="260" width="190" height="94" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="794" y="286" font-size="14" font-weight="700" fill="#0f172a">agent sessions</text>
-  <text x="794" y="308" font-size="12" fill="#475569">pick · wait · claim</text>
-  <text x="794" y="324" font-size="12" fill="#475569">note · watch · release</text>
-  <text x="794" y="342" font-size="12" fill="#475569">MCP tools · Bash hook</text>
+  <!-- ② collector -->
+  <g>
+    <rect class="card" x="330" y="72" width="270" height="320" rx="16" stroke="#6a5a8e"/>
+    <!-- mascot -->
+    <g transform="translate(350 88) scale(0.42)">
+      <rect x="104" y="6" width="5" height="70" rx="2.5" fill="#8a94a8"/>
+      <path d="M109 8 Q124 4 136 12 Q124 20 109 22 Z" fill="#ff8fab"/>
+      <rect x="22" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
+      <rect x="62" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
+      <path d="M96 68 Q104 62 106 54" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <rect x="6" y="30" width="92" height="86" rx="20" fill="#6c7fa8"/>
+      <rect x="6" y="30" width="92" height="40" rx="20" fill="#7d90ba"/>
+      <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
+      <circle cx="52" cy="14" r="6" fill="#98e2a0"/>
+      <ellipse cx="36" cy="58" rx="7" ry="9" fill="#1f2430"/>
+      <ellipse cx="68" cy="58" rx="7" ry="9" fill="#1f2430"/>
+      <circle cx="38.5" cy="54.5" r="2.6" fill="#fff"/>
+      <circle cx="70.5" cy="54.5" r="2.6" fill="#fff"/>
+      <ellipse cx="24" cy="74" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
+      <ellipse cx="80" cy="74" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
+      <path d="M45 72 Q52 80 59 72" stroke="#1f2430" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    </g>
+    <text class="m" x="422" y="112" style="font-weight:700;fill:#e6e9ef">serverclaim</text>
+    <text class="m" x="422" y="130" style="font-weight:700;fill:#e6e9ef">--collect</text>
+    <text class="s" x="422" y="150">every 60 s · timer or cron</text>
 
-  <!-- notify -->
-  <rect x="280" y="370" width="440" height="66" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="294" y="396" font-size="14" font-weight="700" fill="#0f172a">notify</text>
-  <text x="358" y="396" font-size="12" fill="#475569">on job end (OK / FAIL + failing line), stall, unused claim</text>
-  <text x="294" y="420" font-size="12" fill="#475569">desktop pop-up (notify-send); optional shell hook (notify.cmd)</text>
+    <text class="s" x="350" y="190" style="fill:#c9d1dd;font-weight:600">classifies each job</text>
+    <g font-size="11.5" font-weight="700">
+      <rect x="350" y="200" width="56" height="22" rx="11" fill="#c678dd"/><text x="378" y="215" text-anchor="middle" fill="#1b2331">TRAIN</text>
+      <rect x="412" y="200" width="48" height="22" rx="11" fill="#e8a5f2"/><text x="436" y="215" text-anchor="middle" fill="#1b2331">EVAL</text>
+      <rect x="466" y="200" width="50" height="22" rx="11" fill="#d19a66"/><text x="491" y="215" text-anchor="middle" fill="#1b2331">DATA</text>
+      <rect x="522" y="200" width="42" height="22" rx="11" fill="#56b6c2"/><text x="543" y="215" text-anchor="middle" fill="#1b2331">SIM</text>
+      <rect x="350" y="228" width="44" height="22" rx="11" fill="#61afef"/><text x="372" y="243" text-anchor="middle" fill="#1b2331">JOB</text>
+      <rect x="400" y="228" width="56" height="22" rx="11" fill="#e5c07b"/><text x="428" y="243" text-anchor="middle" fill="#1b2331">BUILD</text>
+      <rect x="462" y="228" width="48" height="22" rx="11" fill="#98c379"/><text x="486" y="243" text-anchor="middle" fill="#1b2331">IDLE</text>
+    </g>
 
-  <!-- arrows -->
-  <path d="M220,118 L276,190" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-  <path d="M220,208 L276,208" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-  <path d="M220,298 L276,226" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-  <path d="M470,208 L526,208" stroke="#2563eb" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
-  <path d="M375,278 L375,366" stroke="#2563eb" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
-  <path d="M720,190 L776,118" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-  <path d="M720,208 L776,208" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-  <path d="M720,226 L776,298" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+    <text class="s" x="350" y="284" style="fill:#c9d1dd;font-weight:600">and tracks</text>
+    <text class="s" x="350" y="306">▸ what it tests (SERVERCLAIM_NOTE)</text>
+    <text class="s" x="350" y="326">▸ progress k/N, ETA, batch position</text>
+    <text class="s" x="350" y="346">▸ STALL when output stops</text>
+    <text class="s" x="350" y="366">▸ OK / FAIL + error line at the end</text>
+  </g>
+
+  <!-- ② → ③ -->
+  <path d="M602 232 L 636 232" stroke="#7d90ba" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="604" y="222">writes</text>
+
+  <!-- ③ cache -->
+  <g>
+    <rect class="card" x="640" y="72" width="240" height="320" rx="16" stroke="#7a6a3e"/>
+    <path d="M660 92 h22 l6 6 h26 a4 4 0 0 1 4 4 v18 a4 4 0 0 1 -4 4 h-54 a4 4 0 0 1 -4 -4 v-24 a4 4 0 0 1 4 -4 z" fill="#ffd27a"/>
+    <text class="m" x="728" y="114" style="font-weight:700;fill:#e6e9ef;font-size:12.5px">~/.cache/</text>
+    <text class="m" x="728" y="130" style="font-weight:700;fill:#e6e9ef;font-size:12.5px">serverclaim</text>
+
+    <g>
+      <rect x="656" y="150" width="208" height="44" rx="10" fill="#222c3d"/>
+      <text class="m" x="670" y="170">latest.json</text><text class="s" x="670" y="186">last snapshot</text>
+      <rect x="656" y="200" width="208" height="44" rx="10" fill="#222c3d"/>
+      <text class="m" x="670" y="220">history.jsonl</text><text class="s" x="670" y="236">12 h of status</text>
+      <rect x="656" y="250" width="208" height="44" rx="10" fill="#222c3d"/>
+      <text class="m" x="670" y="270">events.jsonl</text><text class="s" x="670" y="286">ends, outcomes, stalls</text>
+      <rect x="656" y="300" width="208" height="44" rx="10" fill="#2d2533" stroke="#ff8fab" stroke-opacity="0.5"/>
+      <text class="m" x="670" y="320">claims · waiters</text><text class="s" x="670" y="336">reservations, FIFO queue</text>
+    </g>
+    <text class="s" x="660" y="374">one writer · file locks</text>
+  </g>
+
+  <!-- ③ → ④ reads -->
+  <path d="M882 120 C 900 120, 900 110, 916 110" stroke="#7d90ba" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M882 232 L 916 232" stroke="#7d90ba" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M882 300 C 900 300, 900 330, 916 336" stroke="#7d90ba" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="884" y="214">reads</text>
+  <!-- agent sessions write claims back -->
+  <path d="M916 372 C 896 372, 892 330, 868 324" stroke="#ff8fab" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arrP)"/>
+  <text class="lbl" x="884" y="408" style="fill:#ff8fab">claim · wait</text>
+
+  <!-- ④ readers -->
+  <g>
+    <rect class="card" x="920" y="72" width="240" height="88" rx="14"/>
+    <rect x="938" y="92" width="30" height="22" rx="4" fill="none" stroke="#98e2a0" stroke-width="2.5"/>
+    <rect x="942" y="97" width="10" height="5" fill="#98e2a0"/><rect x="954" y="97" width="10" height="5" fill="#98e2a0" opacity="0.6"/>
+    <rect x="942" y="105" width="22" height="5" fill="#98e2a0" opacity="0.4"/>
+    <text class="t" x="980" y="109">dashboard</text>
+    <text class="s" x="938" y="140">one card per server · timeline</text>
+
+    <rect class="card" x="920" y="176" width="240" height="112" rx="14"/>
+    <text class="m" x="938" y="205" style="fill:#98e2a0;font-weight:700;font-size:16px">&gt;_</text>
+    <text class="t" x="980" y="205">CLI</text>
+    <text class="m" x="938" y="234">status · --brief · log</text>
+    <text class="m" x="938" y="254">pick · wait · watch</text>
+    <text class="s" x="938" y="276">stable exit codes for scripts</text>
+
+    <rect class="card" x="920" y="304" width="240" height="88" rx="14" stroke="#7a4a5e"/>
+    <circle cx="952" cy="326" r="11" fill="none" stroke="#ff8fab" stroke-width="2.5"/>
+    <circle cx="948" cy="325" r="2" fill="#ff8fab"/><circle cx="956" cy="325" r="2" fill="#ff8fab"/>
+    <text class="t" x="980" y="332">agent sessions</text>
+    <text class="s" x="938" y="358">Claude Code, Codex, …</text>
+    <text class="s" x="938" y="376">CLI · MCP tools · launch hook</text>
+  </g>
+
+  <!-- notify bar -->
+  <g>
+    <rect x="40" y="470" width="1120" height="128" rx="16" fill="#1b2331" stroke="#2c3648" stroke-width="1.5"/>
+    <path d="M465 394 L 465 466" stroke="#ff8fab" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arrP)"/>
+    <text class="lbl" x="474" y="440" style="fill:#ff8fab">on every change</text>
+    <!-- bell -->
+    <path d="M78 512 a16 16 0 0 1 32 0 v14 l6 8 h-44 l6 -8 z" fill="#ffd27a"/>
+    <circle cx="94" cy="540" r="5" fill="#ffd27a"/>
+    <text class="t" x="136" y="512">Tells you, and the agent, when something happens</text>
+    <text class="s" x="136" y="538">job ended → OK / FAIL with the failing log line   ·   job stalled   ·   claim never used, released</text>
+    <text class="s" x="136" y="562">desktop notification · optional notify.cmd hook · `serverclaim watch` exits with the outcome</text>
+  </g>
 </svg>
