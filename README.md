@@ -103,12 +103,8 @@ Exit codes: `0` = usable by you, `1` = busy, `2` = reserved by another session. 
 Paste into `CLAUDE.md`:
 
 ```markdown
-Before running anything on a server, run `serverclaim status <host>` (exit 0 = free or yours).
-To launch: `serverclaim pick sim|train --claim "<what this tests>"` (or `wait …` in the background when
-nothing is free), then start the job with `SERVERCLAIM_NOTE="<what this tests>"` in its environment.
-Exit 1 = busy, 2 = claimed by another session: pick another host, never --force.
-After launching, run `serverclaim watch <host>` in the background; its exit code is the outcome.
-Read logs with `serverclaim log <host>`, not ssh + tail.
+Servers: `serverclaim pick sim|train --claim "<what it tests>"` (or `wait` to queue; never --force),
+launch with `SERVERCLAIM_NOTE="<what it tests>"`, then `serverclaim watch <host>` in the background.
 ```
 
 Or go further with the MCP server (`claude mcp add --scope user serverclaim -- serverclaim mcp`) or the plugin, which adds the `PreToolUse` hook → [docs/agents.md](docs/agents.md).
