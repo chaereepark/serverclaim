@@ -1,81 +1,62 @@
 """The mascot as pixel art for the terminal, one look per server state.
 
 Two pixels per cell with "▀" (foreground = top pixel, background = bottom),
-so a 16 x 12 sprite takes 16 columns and 6 rows.
+so an 8 x 6 sprite takes 8 columns and 3 rows.
 """
 from rich import text as rich_text
 
-# . clear, B body, T body top, P front panel, K eye, W eye shine, M mouth,
-# C cheek, A antenna, L antenna light, D limbs, S pole, F flag
+# . clear, B body, T body top, P front panel, K eye, M mouth, A antenna,
+# L antenna light, D feet, S pole, F flag
 BASE = [
-    "......L......SFF",
-    "......A......SFF",
-    "..TTTTTTTTT..S..",
-    ".TTTTTTTTTTT.S..",
-    ".TT{e1}TTT{e1}TTDS..",
-    ".TT{e2}TTT{e2}TT.S..",
-    ".BBBBBBBBBBB.S..",
-    ".BCB{m}BCB.S..",
-    "DBBBBBBBBBBB.S..",
-    ".BPPPPPPPPPB....",
-    ".BBBBBBBBBBB....",
-    "..DD.....DD.....",
+    "...L..SF",
+    ".TTTTTSF",
+    ".T{e}T{e}TS.",
+    ".B{m}BS.",
+    ".BPPPBS.",
+    "..D.D...",
 ]
-# claim released: the flag hangs low on the pole
+# down / not checked yet: the flag hangs low on the pole
 LOWERED = [
-    "......L.........",
-    "......A.........",
-    "..TTTTTTTTT.....",
-    ".TTTTTTTTTTT.S..",
-    ".TT{e1}TTT{e1}TTDS..",
-    ".TT{e2}TTT{e2}TT.S..",
-    ".BBBBBBBBBBB.S..",
-    ".BCB{m}BCB.S..",
-    "DBBBBBBBBBBB.SFF",
-    ".BPPPPPPPPPB.SFF",
-    ".BBBBBBBBBBB.S..",
-    "..DD.....DD.....",
+    "...L....",
+    ".TTTTT..",
+    ".T{e}T{e}TS.",
+    ".B{m}BSF",
+    ".BPPPBSF",
+    "..D.D...",
 ]
-EYES = {  # (row 1, row 2), 2 px each
-    "open": ("KW", "KK"),
-    "happy": ("KK", "TT"),
-    "x": ("KT", "TK"),
-    "sleepy": ("TT", "KK"),
+EYES = {"open": "K", "closed": "P"}  # 1 px each
+MOUTHS = {  # 3 px under the eyes
+    "smile": "MMM",
+    "small": "BMB",
+    "none": "BBB",
+    "wobbly": "MBM",
 }
-MOUTHS = {  # 5 px under the eyes
-    "smile": "BMMMB",
-    "flat": "BMMMB",
-    "small": "BBMBB",
-    "wobbly": "MBMBM",
-}
-INK, SHINE, LIMB, POLE, FLAG, CHEEK = ("#1f2430", "#ffffff", "#4a5468",
-                                       "#8a94a8", "#ff8fab", "#e58aa3")
+INK, LIMB, POLE, FLAG = "#1f2430", "#4a5468", "#8a94a8", "#ff8fab"
 # state -> body colours (main, top, panel), antenna light, eyes, mouth, flag
 LOOKS = {
     "busy": (
-        ("#6c7fa8", "#7d90ba", "#5a6c93"), "#98e2a0", "open", "smile", BASE),
+        ("#6c7fa8", "#7d90ba", "#5a6c93"), "#98e2a0", "open", "small", BASE),
     "free": (
-        ("#5fa577", "#72b98a", "#4d8a62"), "#98e2a0", "happy", "smile", BASE),
+        ("#5fa577", "#72b98a", "#4d8a62"), "#98e2a0", "open", "smile", BASE),
     "stall": (
-        ("#c9a04f", "#d8b264", "#a8843d"), "#ffd27a", "sleepy", "small", BASE),
-    "fail": (("#c8606b", "#d9737d", "#a94e58"), "#e06c75", "x", "wobbly", BASE),
+        ("#c9a04f", "#d8b264", "#a8843d"), "#ffd27a", "closed", "none", BASE),
+    "fail": (
+        ("#c8606b", "#d9737d", "#a94e58"), "#e06c75", "open", "wobbly", BASE),
     "off": (
-        ("#8a8f9c", "#9ca1ad", "#737885"), "#8a94a8", "open", "flat", LOWERED),
+        ("#8a8f9c", "#9ca1ad", "#737885"), "#8a94a8", "open", "small", LOWERED),
 }
 
 
 def pixels(state):
     """Rows of colours (None = clear) for `state`."""
     body, led, eyes, mouth, rows = LOOKS[state]
-    e1, e2 = EYES[eyes]
+    eye = EYES[eyes]
     colour = {
         "B": body[0],
         "T": body[1],
         "P": body[2],
         "K": INK,
-        "W": SHINE,
         "M": INK,
-        "C": CHEEK,
         "A": LIMB,
         "L": led,
         "D": LIMB,
@@ -84,12 +65,12 @@ def pixels(state):
     }
     out = []
     for row in rows:
-        row = row.format(e1=e1, e2=e2, m=MOUTHS[mouth])
+        row = row.format(e=eye, m=MOUTHS[mouth])
         out.append([colour.get(c) for c in row])
     return out
 
 
-WIDTH, ROWS = 16, 6  # terminal cells
+WIDTH, ROWS = 8, 3  # terminal cells
 
 
 def render(state):

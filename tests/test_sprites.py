@@ -63,7 +63,7 @@ def _card_text(env, monkeypatch, width, **top):
 
 def test_card_shows_the_mascot_when_wide(env, monkeypatch):
     out = _card_text(env, monkeypatch, 160)
-    assert out["width"] - 4 >= 46 and "▀" in out["text"]
+    assert out["width"] - 4 >= 36 and "▀" in out["text"]
 
 
 def test_mascot_can_be_turned_off(env, monkeypatch):

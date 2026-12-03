@@ -209,7 +209,7 @@ class ServerCard(widgets.Static, can_focus=True):
         w = max(20, self.size.width - 4)
         bw = max(8, w - 18)
         # the mascot sits beside the first rows when the card is wide enough
-        icon = getattr(self.app, "icons", True) and w >= 46
+        icon = getattr(self.app, "icons", True) and w >= 36
         wt = w - sprites.WIDTH - 2 if icon else w
         now = time.time()
         lines = []
