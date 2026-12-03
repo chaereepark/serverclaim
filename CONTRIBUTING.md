@@ -29,7 +29,7 @@ Style is the [Google Python Style Guide](https://google.github.io/styleguide/pyg
 ```
 
 If you change what the dashboard or the CLI shows, regenerate the images from the fictional demo hosts:
-`python tools/render_docs.py` and `python tools/render_gif.py` (needs google-chrome and ffmpeg).
+`python tools/render_docs.py`, `python tools/render_gif.py` (needs google-chrome and ffmpeg) and `python tools/render_icons.py`.
 
 ## Pull requests
 

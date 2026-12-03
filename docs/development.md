@@ -8,6 +8,7 @@ uv venv && uv pip install -e '.[dev,desktop]'
 .venv/bin/python -m pytest -q --cov=serverclaim   # coverage
 python tools/render_docs.py            # regenerate docs/dashboard.svg and docs/demo.svg
 python tools/render_gif.py             # regenerate docs/dashboard.gif (needs google-chrome, ffmpeg)
+python tools/render_icons.py           # notification icons and docs/notify-icons.svg
 ```
 
 All hosts in the images are made up (`tools/demo_data.py`).

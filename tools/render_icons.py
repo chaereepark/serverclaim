@@ -4,7 +4,11 @@
 """
 import pathlib
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "src/serverclaim/icons"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "src/serverclaim/icons"
+# README strip: (icon, label) in order
+STRIP = [("ok", "job OK"), ("fail", "job FAIL"), ("stall", "stalled"),
+         ("claim", "claim released")]
 INK = "#1f2430"
 
 EYES_OPEN = (f'<ellipse cx="36" cy="58" rx="7" ry="9" fill="{INK}"/>'
@@ -98,11 +102,28 @@ def svg(face, led, flag="up", body=BLUE):
     # pylint: enable=line-too-long
 
 
+def strip():
+    """docs/notify-icons.svg: the result icons side by side, labelled."""
+    cells = []
+    for i, (name, label) in enumerate(STRIP):
+        inner = svg(**FACES[name]).split(">", 1)[1].rsplit("</svg>", 1)[0]
+        cells.append(
+            f'<g transform="translate({i * 150} 0)"><svg width="130" '
+            f'height="130" viewBox="0 0 160 160">{inner}</svg>'
+            f'<text x="65" y="150" text-anchor="middle">{label}</text></g>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 160" '
+            'width="580" height="160" font-family="system-ui, sans-serif" '
+            'font-size="15" font-weight="600" fill="#8b95a7">' +
+            "".join(cells) + "</svg>\n")
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for name, spec in FACES.items():
         (OUT / f"{name}.svg").write_text(svg(**spec), encoding="utf-8")
-    print("wrote", ", ".join(f"{n}.svg" for n in FACES), "in", OUT)
+    (ROOT / "docs/notify-icons.svg").write_text(strip(), encoding="utf-8")
+    print("wrote", ", ".join(f"{n}.svg" for n in FACES), "in", OUT,
+          "and docs/notify-icons.svg")
 
 
 if __name__ == "__main__":

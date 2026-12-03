@@ -25,7 +25,7 @@
 - 🏷️ **What is being tested, not what is running.** Each job carries a one-line summary (`SERVERCLAIM_NOTE`), e.g. `"nav regression, hospital world"`, with progress and ETA.
 - ✅ **Judges the result.** When a job disappears it re-reads the log and records **OK / FAIL / ?** with the failing line. Silent jobs are flagged **STALL**.
 - 🚦 **Agent sessions don't collide.** Session-owned claims, a FIFO wait queue, and a Claude Code hook that refuses a launch on another session's host.
-- 🔔 **No polling.** `wait` / `watch` block until something happens, so an agent runs them in the background and is woken up. Desktop notifications for you.
+- 🔔 **No polling.** `wait` / `watch` block until something happens, so an agent runs them in the background and is woken up. Desktop notifications for you, with a [face per result](#notifications).
 - 🧠 **Knows ML work.** `TRAIN`, `EVAL`, `DATA`, `SIM`, `BUILD`; `GPU-FULL` when other people fill the GPUs.
 - 🪶 **Nothing on the servers.** ssh + bash + `ps` (+ `nvidia-smi`). No daemon, no root, no open port; works for jobs inside Docker.
 
@@ -71,6 +71,12 @@ serverclaim --brief                  # one line per server
 <img src="docs/dashboard.svg" alt="serverclaim dashboard: one card per server with status, job summary, progress and ETA, claim, CPU/MEM/GPU/disk and a 4 h timeline" width="100%">
 
 `Enter` details · `c` claim / release · `t` timeline 1h/4h/12h · `e` events · `r` refresh · `q` quit
+
+## Notifications
+
+<img src="docs/notify-icons.svg" alt="Notification icons: green smiling mascot for job OK, red X-eyed for job FAIL, amber sleepy for stalled, gray with lowered flag for claim released" width="520">
+
+When a job ends, stalls or a claim goes unused, a desktop notification pops up titled `<host> · <result>`, with the failing log line for a FAIL. The icon's colour and face tell the result at a glance. Turn it off with `notify.desktop: false`, or send the same events anywhere with a `notify.cmd` hook ([Configuration](docs/configuration.md)).
 
 ## From the command line
 
