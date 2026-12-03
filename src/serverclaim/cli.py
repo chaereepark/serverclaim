@@ -130,39 +130,59 @@ echo @@GPU; nvidia-smi --query-gpu=index,uuid,utilization.gpu,memory.used,memory
 echo @@GPUPROC; nvidia-smi --query-compute-apps=pid,used_memory,gpu_uuid --format=csv,noheader,nounits 2>/dev/null
 echo @@PS; ps -eo pid=,ppid=,uid=,user:20=,etimes=,pcpu=,args= --cols 400 2>/dev/null
 echo @@CPUT; ps __PSWHO__ -o pid=,times= 2>/dev/null
+# bash builtins below: forks cost ~20 ms each on a busy host, per process
+envget() {  # pid, NAME... -> first value of any NAME, tabs dropped, 120 chars
+  local l v
+  { while IFS= read -r -d '' l; do
+      for v in "${@:2}"; do
+        [[ $l == "$v="* ]] && { l=${l#*=}; l=${l//$'\t'/}; printf '%s' "${l:0:120}"; return 0; }
+      done
+    done < "/proc/$1/environ"; } 2>/dev/null
+}
 echo @@NOTED
 noted=""
 for f in $(grep -lsaE '(SERVERCLAIM|SERVERMON)_NOTE=' /proc/[0-9]*/environ 2>/dev/null); do
   p=${f#/proc/}; p=${p%/environ}
-  n=$(tr '\0' '\n' < "$f" 2>/dev/null | sed -n 's/^\(SERVERCLAIM\|SERVERMON\)_NOTE=//p' | head -1 | tr -d '\t' | cut -c1-120)
+  n=$(envget "$p" SERVERCLAIM_NOTE SERVERMON_NOTE)
   [ -n "$n" ] && printf '%s\t%s\n' "$p" "$n" && noted="$noted $p"
 done
 echo @@ENV
 for p in $(pgrep __WHO__ -f __JOBS__); do
-  e=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null) || continue
-  n=$(printf '%s\n' "$e" | sed -n 's/^\(SERVERCLAIM\|SERVERMON\)_NOTE=//p' | head -1 | tr -d '\t' | cut -c1-120)
-  w=$(printf '%s\n' "$e" | sed -n 's/^WORLD=//p' | head -1 | tr -d '\t')
+  [ -r /proc/$p/environ ] || continue
+  n=""; w=""
+  { while IFS= read -r -d '' l; do
+      case $l in
+        SERVERCLAIM_NOTE=*|SERVERMON_NOTE=*) [ -z "$n" ] && { n=${l#*=}; n=${n//$'\t'/}; n=${n:0:120}; } ;;
+        WORLD=*) [ -z "$w" ] && { w=${l#*=}; w=${w//$'\t'/}; } ;;
+      esac
+    done < /proc/$p/environ; } 2>/dev/null
   [ -n "$n$w" ] && printf '%s\t%s\t%s\n' "$p" "$n" "$w"
 done
 echo @@LOGS
 now=$(date +%s)
+declare -A hbc
 for p in $( { pgrep __WHO__ -f __LOGJOBS__; printf '%s\n' $noted; } | sort -un); do
   f=$(readlink /proc/$p/fd/1 2>/dev/null) || continue
   case "$f" in /*) ;; *) continue ;; esac
   r=/proc/$p/root$f
   [ -f "$r" ] || continue
   m=$(stat -c %Y "$r" 2>/dev/null) || continue
-  cap=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | sed -n 's/^HARD_CAP_S=//p' | head -1)
-  cid=$(grep -oE '[0-9a-f]{64}' /proc/$p/cgroup 2>/dev/null | head -1 | cut -c1-12)
+  cap=$(envget "$p" HARD_CAP_S)
+  cid=""
+  { while IFS= read -r l; do
+      [[ $l =~ ([0-9a-f]{64}) ]] && { cid=${BASH_REMATCH[1]:0:12}; break; }
+    done < /proc/$p/cgroup; } 2>/dev/null
   hb=""
   if [ -n "__HB__" ]; then
-    hf=$(ls -t /proc/$p/root__HB__ 2>/dev/null | head -1)
-    [ -n "$hf" ] && hb=$((now-$(stat -c %Y "$hf" 2>/dev/null || echo $now)))
+    # one glob per container (cid, "" = host): it can hold many files
+    if [ -n "${hbc[x$cid]+set}" ]; then hb=${hbc[x$cid]}; else
+      hf=$(ls -t /proc/$p/root__HB__ 2>/dev/null); hf=${hf%%$'\n'*}
+      [ -n "$hf" ] && hb=$((now-$(stat -c %Y "$hf" 2>/dev/null || echo $now)))
+      hbc[x$cid]=$hb
+    fi
   fi
-  t=$(tail -c 4000 "$r" 2>/dev/null | tr -d '\r\t')
-  ev=$(printf '%s\n' "$t" | grep -a 'EVENT ' | tail -1 | cut -c1-240)
-  last=$(printf '%s\n' "$t" | grep -av '^[[:space:]]*$' | tail -n 1 | cut -c1-240)
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$p" "$((now-m))" "$cap" "$f" "$cid" "$hb" "$ev" "$last"
+  t=$(tail -c 4000 "$r" 2>/dev/null | awk '{gsub(/[\r\t]/, "")} /EVENT /{ev=$0} /[^[:space:]]/{last=$0} END{printf "%s\t%s", substr(ev, 1, 240), substr(last, 1, 240)}')
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$p" "$((now-m))" "$cap" "$f" "$cid" "$hb" "${t%%$'\t'*}" "${t#*$'\t'}"
 done
 """
 

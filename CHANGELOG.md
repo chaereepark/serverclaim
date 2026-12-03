@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Faster probe on hosts with many job processes: environment and cgroup reads use bash builtins,
+  and the heartbeat glob runs once per container (one 48-process host: 6.9 s → 1.7 s).
 - Fix: a NUL-filled line in `history.jsonl` (left by a crash mid-write) stopped the 12 h trim and
   hid the timeline after it; the file grew without limit. Bad lines are now skipped and dropped,
   and trimming writes atomically.
