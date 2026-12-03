@@ -145,7 +145,8 @@ def test_desktop_notify(monkeypatch):
     notify = conftest.real_desktop_notify
     assert notify(rules, text, {"outcome": "FAIL"}) == "desktop rc=0"
     argv, _ = sent[0]
-    assert argv[4:] == [
+    assert argv[3] == "-i" and argv[4].endswith("icons/fail.svg")
+    assert argv[6:] == [
         "critical", "serverclaim: gpu-1",
         "TRAIN \"x\" ended after 1h -> FAIL (boom)"
     ]

@@ -5,6 +5,7 @@ import shutil
 import subprocess
 
 from serverclaim import fmt
+from serverclaim import mascot
 
 
 # ---------- notifications ----------
@@ -62,8 +63,9 @@ def desktop_notify(rules, text, event=None):
     title, _, body = text.removeprefix("[serverclaim] ").partition(": ")
     try:
         p = subprocess.run([
-            "notify-send", "-a", "serverclaim", "-u",
-            "critical" if bad else "normal", f"serverclaim: {title}", body
+            "notify-send", "-a", "serverclaim", "-i",
+            mascot.icon_for(event), "-u", "critical" if bad else "normal",
+            f"serverclaim: {title}", body
         ],
                            env=env,
                            timeout=10,

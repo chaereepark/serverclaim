@@ -4,11 +4,13 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 
 from serverclaim import config
 from serverclaim import fmt
 from serverclaim import install
+from serverclaim import mascot
 from serverclaim import probe
 from serverclaim import store
 
@@ -110,4 +112,17 @@ def main(argv):
         w = max(len(i) for _, i, _ in rows)
         for level, item, detail in rows:
             print(f"{level:<5} {item:<{w}}  {detail}")
+        if sys.stdout.isatty():
+            print("\n" + verdict(rows))
     return 1 if any(l == FAIL for l, _, _ in rows) else 0
+
+
+def verdict(rows):
+    """The mascot's one-line summary of the checks."""
+    fails = sum(l == FAIL for l, _, _ in rows)
+    warns = sum(l == WARN for l, _, _ in rows)
+    if fails:
+        return mascot.banner(";ω;", f"{fails} to fix (see FAIL rows above)")
+    if warns:
+        return mascot.banner("•ω•", f"works; {warns} warning(s) worth a look")
+    return mascot.banner("^ω^", "all good")

@@ -28,6 +28,8 @@ Lookup order for `servers.json`: `--config`, `$SERVERCLAIM_CONFIG`, `~/.config/s
 
 `host: null` is the local machine. `sim_rank` / `train_rank` decide which host `pick` and `wait` prefer (lower first); a host without one is never offered for that kind of job.
 
+The dashboard shows a small face next to each card's status (`(^ω^)` free, `(-ω-)zz` stalled, `(;ω;)` last job failed). Turn it off with `"faces": false` at the top level of `servers.json`.
+
 ## rules.json
 
 The defaults recognise common simulators (`gzserver`, `gz sim`, Isaac Sim, CARLA, Webots) and training launchers (`train*.py`, `torchrun`, `deepspeed`, `accelerate launch`, …). Anything specific to your lab goes in `rules.json`:
@@ -50,7 +52,7 @@ The defaults recognise common simulators (`gzserver`, `gz sim`, Isaac Sim, CARLA
 
 To start from the Gazebo example: `cp src/serverclaim/examples/rules.gazebo-ros.json ~/.config/serverclaim/rules.json`.
 
-**Notifications.** `notify.desktop` (default on) shows a desktop notification through `notify-send`. `notify.cmd` (empty = off) is a shell command the collector runs on every job end, stall and unused claim, with the message in `$SERVERCLAIM_TEXT` and the event as JSON in `$SERVERCLAIM_EVENT`.
+**Notifications.** `notify.desktop` (default on) shows a desktop notification through `notify-send`, with the mascot's face for OK, FAIL, stall or a released claim. `notify.cmd` (empty = off) is a shell command the collector runs on every job end, stall and unused claim, with the message in `$SERVERCLAIM_TEXT` and the event as JSON in `$SERVERCLAIM_EVENT`.
 
 ## Personal or team mode
 
