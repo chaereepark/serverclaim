@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 120" width="540" height="120" role="img" aria-label="serverclaim">
+  <!-- server rack with a claim flag -->
+  <g transform="translate(14 14)">
+    <rect x="0" y="0" width="84" height="26" rx="6" fill="#2b3240"/>
+    <rect x="0" y="33" width="84" height="26" rx="6" fill="#2b3240"/>
+    <rect x="0" y="66" width="84" height="26" rx="6" fill="#2b3240"/>
+    <circle cx="14" cy="13" r="5" fill="#98c379"/>
+    <circle cx="14" cy="46" r="5" fill="#c678dd"/>
+    <circle cx="14" cy="79" r="5" fill="#56b6c2"/>
+    <rect x="28" y="10" width="44" height="6" rx="3" fill="#5c6370"/>
+    <rect x="28" y="43" width="30" height="6" rx="3" fill="#5c6370"/>
+    <rect x="28" y="76" width="38" height="6" rx="3" fill="#5c6370"/>
+    <!-- claim flag -->
+    <rect x="92" y="2" width="4" height="57" rx="2" fill="#61afef"/>
+    <path d="M96 3 L122 12 L96 21 Z" fill="#61afef"/>
+  </g>
+  <text x="150" y="74" font-family="ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace"
+        font-size="46" font-weight="700" fill="#7f8ba0">server<tspan fill="#61afef">claim</tspan></text>
+</svg>

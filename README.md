@@ -1,17 +1,18 @@
 <div align="center">
 
-# serverclaim
+<img src="docs/logo.svg" alt="serverclaim" width="420">
 
-**See what every GPU / simulation server is running, and let several AI agent sessions share them without stepping on each other.**
+**See what every GPU / simulation server is running,<br>and let several AI agent sessions share them without stepping on each other.**
 
-One cron job, one bash probe per host over SSH, nothing to install on the servers.
-
+[![release](https://img.shields.io/github/v/release/chaereepark/serverclaim?color=61afef)](https://github.com/chaereepark/serverclaim/releases)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
-![license](https://img.shields.io/badge/license-MIT-green)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 ![platform](https://img.shields.io/badge/platform-linux-informational)
 ![servers](https://img.shields.io/badge/server%20side-ssh%20%2B%20bash%20only-success)
 
-<img src="docs/dashboard.svg" alt="serverclaim dashboard: one card per server with status, job summary, progress and ETA, claim, CPU/MEM/GPU/disk and a 4 h timeline" width="100%">
+[Install](#install) · [Quick start](#quick-start) · [For AI agents](#for-ai-agent-sessions) · [Commands](docs/commands.md) · [Configuration](docs/configuration.md) · [FAQ](#faq)
+
+<img src="docs/dashboard.gif" alt="Dashboard walk-through: moving between server cards, opening a running job's details, a failed job's error line, claiming a free host by hand, and switching the timeline range" width="100%">
 
 </div>
 
@@ -19,13 +20,14 @@ One cron job, one bash probe per host over SSH, nothing to install on the server
 
 `nvitop` and `gpustat` show **how busy** a GPU is. They don't show **which experiment** is on it, **when it ends**, whether it **crashed an hour ago**, or **who gets the machine next**. That gap gets worse when the ones launching jobs are several Claude Code / Codex sessions: they all see the same idle box at once, poll in `sleep 60` loops, and ssh in to `tail` logs.
 
-### What only serverclaim does
+### Highlights
 
-1. **Says what is being tested, not what is running.** Each job carries a one-line summary (`SERVERCLAIM_NOTE`), e.g. `"nav regression, hospital world"`, with progress and ETA.
-2. **Judges the result.** When a job disappears it re-reads the log and records **OK / FAIL / ?** with the failing line. Silent jobs are flagged **STALL**.
-3. **Keeps agent sessions from colliding.** Session-owned claims, a FIFO wait queue, and a Claude Code hook that refuses a launch on another session's host.
-4. **Replaces polling with blocking.** `wait` / `watch` exit when something happens, so an agent runs them in the background and is woken up.
-5. **Needs nothing on the servers.** ssh + bash + `ps` (+ `nvidia-smi`). No daemon, no root, works for jobs inside Docker.
+- 🏷️ **What is being tested, not what is running.** Each job carries a one-line summary (`SERVERCLAIM_NOTE`), e.g. `"nav regression, hospital world"`, with progress and ETA.
+- ✅ **Judges the result.** When a job disappears it re-reads the log and records **OK / FAIL / ?** with the failing line. Silent jobs are flagged **STALL**.
+- 🚦 **Agent sessions don't collide.** Session-owned claims, a FIFO wait queue, and a Claude Code hook that refuses a launch on another session's host.
+- 🔔 **No polling.** `wait` / `watch` block until something happens, so an agent runs them in the background and is woken up. Desktop notifications for you.
+- 🧠 **Knows ML work.** `TRAIN`, `EVAL`, `DATA`, `SIM`, `BUILD`; `GPU-FULL` when other people fill the GPUs.
+- 🪶 **Nothing on the servers.** ssh + bash + `ps` (+ `nvidia-smi`). No daemon, no root, no open port; works for jobs inside Docker.
 
 ### Compared with other tools
 
@@ -41,12 +43,19 @@ One cron job, one bash probe per host over SSH, nothing to install on the server
 
 serverclaim is not a scheduler: nothing is enforced and people keep using the servers as before. It sits on top of whatever already launches your jobs.
 
+## Install
+
+```sh
+uv tool install git+https://github.com/chaereepark/serverclaim      # or:
+pipx install git+https://github.com/chaereepark/serverclaim
+```
+
+Python 3.10+ on Linux. The servers need only `ssh` (key auth), `bash`, `ps`, and `nvidia-smi` where there are GPUs.
+For the desktop dock launcher add the `desktop` extra: `uv tool install "serverclaim[desktop] @ git+https://github.com/chaereepark/serverclaim"`.
+
 ## Quick start
 
 ```sh
-git clone <this repo> ~/tools/serverclaim
-uv tool install -e '~/tools/serverclaim[desktop]'   # or: pipx install -e ~/tools/serverclaim
-
 serverclaim init --from-ssh-config   # hosts from ~/.ssh/config
 serverclaim collector install        # probe every minute (systemd timer or crontab)
 serverclaim doctor                   # checks ssh, collector, cache; says what to fix
@@ -55,11 +64,9 @@ serverclaim                          # dashboard
 serverclaim --brief                  # one line per server
 ```
 
-Python 3.10+. Servers need `ssh` (key auth), `bash`, `ps`, and `nvidia-smi` where there are GPUs.
-
 ## Using the dashboard
 
-<img src="docs/dashboard.gif" alt="Dashboard walk-through: moving between server cards, opening a running job's details, a failed job's error line, claiming a free host by hand, and switching the timeline range" width="100%">
+<img src="docs/dashboard.svg" alt="serverclaim dashboard: one card per server with status, job summary, progress and ETA, claim, CPU/MEM/GPU/disk and a 4 h timeline" width="100%">
 
 `Enter` details · `c` claim / release · `t` timeline 1h/4h/12h · `e` events · `r` refresh · `q` quit
 
@@ -120,6 +127,26 @@ Or go further with the MCP server (`claude mcp add --scope user serverclaim -- s
 
 Full list → [docs/development.md](docs/development.md#limitations-in-detail).
 
+## FAQ
+
+**Do I need root, or to install anything on the servers?**
+No. The collector runs one bash script per host over your own ssh login. Nothing is installed there and nothing listens on a port.
+
+**Is it a scheduler like Slurm?**
+No. It never blocks a command; claims are advisory. It sits on top of however you already launch jobs, so people who don't use it are not affected.
+
+**Does it work without Claude Code?**
+Yes. The dashboard and CLI work on their own. Claude Code, Codex or any agent that can run shell commands gets the extra: claims, the wait queue and exit codes made for scripts; Claude Code also gets the MCP server and the hook.
+
+**My job shows as `JOB` (or not at all).**
+Add a pattern for it in `~/.config/serverclaim/rules.json` (see [Configuration](docs/configuration.md)), or start it with `SERVERCLAIM_NOTE="<what it is>"`: a noted process tree is picked up while it uses CPU.
+
+**Jobs in Docker?**
+Yes. Logs are read through `/proc/<pid>/fd/1` or `docker exec`, and root-owned simulators in containers can count as yours (`sim_count_root`).
+
+**macOS or Windows?**
+The servers must be Linux. The machine running serverclaim is tested on Linux only.
+
 ## Docs
 
 | | |
@@ -130,9 +157,16 @@ Full list → [docs/development.md](docs/development.md#limitations-in-detail).
 | [Development](docs/development.md) | Tests, style, regenerating images, detailed limitations |
 | [Security](SECURITY.md) | What runs where, trust boundaries, how to report a vulnerability |
 | [Changelog](CHANGELOG.md) | Changes per release |
+| [Contributing](CONTRIBUTING.md) | Development setup, tests, style, pull requests |
 
 ## Credits & License
 
 Dashboard layout inspired by [all-smi](https://github.com/cccvu/all-smi) and [nvitop-cluster](https://github.com/Micuks/nvitop-cluster). Built with [Textual](https://github.com/Textualize/textual) and [Rich](https://github.com/Textualize/rich).
 
 [MIT](LICENSE) © chaereepark
+
+<div align="center">
+
+If serverclaim saves you a `ssh … nvidia-smi` or two, a ⭐ helps other people find it.
+
+</div>

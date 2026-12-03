@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Contributing guide, code of conduct, issue and pull request templates.
+
 ## 0.4.0 (first public release)
 
 - Renamed from servermon to **serverclaim**. The `servermon` command, `SERVERMON_*` variables and the old
