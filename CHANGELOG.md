@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fix: a NUL-filled line in `history.jsonl` (left by a crash mid-write) stopped the 12 h trim and
+  hid the timeline after it; the file grew without limit. Bad lines are now skipped and dropped,
+  and trimming writes atomically.
 - Contributing guide, code of conduct, issue and pull request templates.
 
 ## 0.4.0 (first public release)

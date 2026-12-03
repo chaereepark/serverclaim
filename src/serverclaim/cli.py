@@ -1053,6 +1053,35 @@ def read_json(path, default):
         return default
 
 
+def read_jsonl(path):
+    """Returns the records of a JSONL file, skipping lines that don't parse.
+
+    A crash mid-append can leave a NUL-filled line; one bad line must not
+    hide every record after it.
+    """
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    out = []
+    for line in text.splitlines():
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(rec, dict):
+            out.append(rec)
+    return out
+
+
+def write_lines(path, recs):
+    """Rewrites a JSONL file atomically."""
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text("".join(json.dumps(r, default=str) + "\n" for r in recs),
+                   encoding="utf-8")
+    tmp.replace(path)
+
+
 def write_json(path, obj):
     CACHE.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -1217,23 +1246,15 @@ class Monitor:
     def _load_history(self):
         cutoff = time.time() - HISTORY_KEEP_SEC
         hist = {n: [] for n in self.names}
-        try:
-            for line in HISTORY.read_text(encoding="utf-8").splitlines():
-                h = json.loads(line)
-                if h["t"] >= cutoff and h["name"] in hist:
-                    hist[h["name"]].append(h)
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
+        for h in read_jsonl(HISTORY):
+            t = h.get("t")
+            if isinstance(
+                    t, (int, float)) and t >= cutoff and h.get("name") in hist:
+                hist[h["name"]].append(h)
         self.history = hist
 
     def _load_events(self):
-        try:
-            self.events = [
-                json.loads(l)
-                for l in EVENTS.read_text(encoding="utf-8").splitlines()[-200:]
-            ]
-        except (OSError, ValueError):
-            self.events = []
+        self.events = read_jsonl(EVENTS)[-200:]
 
     def _load_claims(self):
         self.claims = read_json(CLAIMS, {})
@@ -1704,21 +1725,24 @@ class Monitor:
         """Drops history older than HISTORY_KEEP_SEC and old events."""
         cutoff = time.time() - HISTORY_KEEP_SEC
         try:
-            lines = HISTORY.read_text(encoding="utf-8").splitlines()
-            if lines and json.loads(lines[0])["t"] < cutoff - 600:
-                HISTORY.write_text("".join(
-                    l + "\n" for l in lines if json.loads(l)["t"] >= cutoff),
-                                   encoding="utf-8")
+            with HISTORY.open("rb") as f:
+                head = f.readline()
+            first = json.loads(head)["t"]
         except (OSError, ValueError, KeyError, TypeError):
-            pass
+            first = None  # unreadable first line: rewrite to repair
+        if first is None or first < cutoff - 600:
+            recs = read_jsonl(HISTORY)
+            if recs or HISTORY.exists():
+                write_lines(HISTORY, [
+                    h for h in recs
+                    if isinstance(h.get("t"), (int, float)) and h["t"] >= cutoff
+                ])
         try:
-            lines = EVENTS.read_text(encoding="utf-8").splitlines()
-            if len(lines) > EVENTS_KEEP + 50:
-                EVENTS.write_text("".join(
-                    l + "\n" for l in lines[-EVENTS_KEEP:]),
-                                  encoding="utf-8")
-        except (OSError, ValueError):
-            pass
+            n = sum(1 for _ in EVENTS.open("rb"))
+        except OSError:
+            n = 0
+        if n > EVENTS_KEEP + 50:
+            write_lines(EVENTS, read_jsonl(EVENTS)[-EVENTS_KEEP:])
 
 
 # ---------- name matching / claims / pick ----------
@@ -1937,15 +1961,10 @@ def do_release(name, owner=None, force=True):
         return 0, c, f"released {name} ({c['by']}: {c['note']})"
     # say what happened to it instead of a bare "was not claimed"
     last = None
-    try:
-        for line in EVENTS.read_text(
-                encoding="utf-8").splitlines()[-EVENTS_KEEP:]:
-            e = json.loads(line)
-            if e["name"] == name and e.get("old") == "CLAIM" and e.get(
-                    "new") != "claimed":
-                last = e
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
+    for e in read_jsonl(EVENTS)[-EVENTS_KEEP:]:
+        if e.get("name") == name and e.get("old") == "CLAIM" and e.get(
+                "new") != "claimed":
+            last = e
     if last:
         how = {
             "released": "released (job ended or by hand)",
