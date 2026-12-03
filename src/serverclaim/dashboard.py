@@ -21,7 +21,6 @@ from serverclaim import analyze
 from serverclaim import claims
 from serverclaim import config
 from serverclaim import fmt
-from serverclaim import mascot
 from serverclaim import monitor
 from serverclaim import output
 
@@ -61,15 +60,6 @@ WARN = "#e5c07b"
 BAD = "#e06c75"
 MINE, OTHERS = "#61afef", "#d19a66"
 SPARK = " ▁▂▃▄▅▆▇█"
-MOOD_COLOR = {
-    "free": "#98c379",
-    "busy": "#abb2bf",
-    "stall": WARN,
-    "fail": BAD,
-    "full": WARN,
-    "down": BAD,
-    "unknown": DIM
-}
 
 
 def span(s="", style=""):
@@ -221,9 +211,6 @@ class ServerCard(widgets.Static, can_focus=True):
         lines = []
 
         head = span(f" {st} ", style=f"bold #1e2127 on {COLOR[st]}")
-        if getattr(self.app, "faces", True):
-            mood = mascot.card_mood(r, analyze.gpu_full(r))
-            head.append(f" {mascot.FACES[mood]}", style=MOOD_COLOR[mood])
         if r.get("state_since") and st != "?":
             head.append(f"  for {fmt.fmt_dur(now - r['state_since'])}",
                         style=DIM)
@@ -571,7 +558,6 @@ class ServerClaimApp(textual_app.App):
         self.cols = 3
         self.self_collect = False
         self._ev_seen = 0.0
-        self.faces = cfg.get("faces", True)
         self._ticks = 0
 
     def compose(self) -> textual_app.ComposeResult:
@@ -631,7 +617,7 @@ class ServerClaimApp(textual_app.App):
         self._summary()
 
     def _loading(self):
-        """Shows the mascot until the first probe result arrives."""
+        """Shows a waiting line until the first probe result arrives."""
         waiting = all(r["status"] == "?" for r in self.mon.results.values())
         box = self.query_one("#loading", widgets.Static)
         box.display = waiting
@@ -639,9 +625,7 @@ class ServerClaimApp(textual_app.App):
         if waiting:
             self._ticks += 1
             dots = "." * (self._ticks % 3 + 1)
-            box.update(
-                mascot.banner("•ω•",
-                              f"probing {len(self.cards)} servers{dots:<3}"))
+            box.update(f"probing {len(self.cards)} servers{dots:<3}")
 
     def _summary(self):
         """Updates the LED summary row."""

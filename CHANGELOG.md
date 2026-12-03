@@ -2,10 +2,8 @@
 
 ## Unreleased
 
-- Mascot in the screens people read: notification icons per outcome (OK, FAIL, stall, released
-  claim), a face on each dashboard card (`"faces": false` turns it off), a loading screen until the
-  first probe arrives, and a one-line verdict under `serverclaim doctor` in a terminal.
-  Machine-readable output is unchanged.
+- Notifications carry the serverclaim icon; the dashboard shows "probing N servers…" until the first
+  probe arrives; `serverclaim doctor` ends with a one-line summary in a terminal.
 - `cli.py` (3,000 lines) split into modules by role; see [Code layout](docs/development.md#code-layout).
   Code that imported names from `serverclaim.cli` should import them from the new modules.
 - Faster probe on hosts with many job processes: environment and cgroup reads use bash builtins,

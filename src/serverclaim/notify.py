@@ -1,11 +1,13 @@
 """Desktop notifications and the notify.cmd hook."""
 import json
 import os
+import pathlib
 import shutil
 import subprocess
 
 from serverclaim import fmt
-from serverclaim import mascot
+
+ICON = pathlib.Path(__file__).resolve().parent / "icons" / "serverclaim.svg"
 
 
 # ---------- notifications ----------
@@ -58,14 +60,15 @@ def desktop_notify(rules, text, event=None):
     bus = f"/run/user/{os.getuid()}/bus"
     if not env.get("DBUS_SESSION_BUS_ADDRESS") and os.path.exists(bus):
         env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={bus}"
-    bad = (event or {}).get("outcome") == "FAIL" or (event or
-                                                     {}).get("new") == "STALL"
     title, _, body = text.removeprefix("[serverclaim] ").partition(": ")
+    what = headline(event)
     try:
+        # always "normal": GNOME keeps a critical one up until it is closed
+        # and queues every later notification behind it
         p = subprocess.run([
             "notify-send", "-a", "serverclaim", "-i",
-            mascot.icon_for(event), "-u", "critical" if bad else "normal",
-            f"serverclaim: {title}", body
+            str(ICON), "-u", "normal", f"{title} · {what}" if what else title,
+            body
         ],
                            env=env,
                            timeout=10,
@@ -74,6 +77,16 @@ def desktop_notify(rules, text, event=None):
         return f"desktop rc={p.returncode}"
     except (OSError, subprocess.SubprocessError) as e:
         return f"desktop failed: {str(e)[:60]}"
+
+
+def headline(event):
+    """Short result for a notification title: FAIL, OK, STALL, …"""
+    e = event or {}
+    if e.get("new") == "STALL":
+        return "STALL"
+    if e.get("old") == "CLAIM":
+        return f"claim {e.get('new')}"
+    return e.get("outcome") or ""
 
 
 def end_text(name, e):

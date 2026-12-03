@@ -10,7 +10,6 @@ import time
 from serverclaim import config
 from serverclaim import fmt
 from serverclaim import install
-from serverclaim import mascot
 from serverclaim import probe
 from serverclaim import store
 
@@ -118,11 +117,11 @@ def main(argv):
 
 
 def verdict(rows):
-    """The mascot's one-line summary of the checks."""
+    """One-line summary of the checks."""
     fails = sum(l == FAIL for l, _, _ in rows)
     warns = sum(l == WARN for l, _, _ in rows)
     if fails:
-        return mascot.banner(";ω;", f"{fails} to fix (see FAIL rows above)")
+        return f"{fails} to fix (see the FAIL rows above)"
     if warns:
-        return mascot.banner("•ω•", f"works; {warns} warning(s) worth a look")
-    return mascot.banner("^ω^", "all good")
+        return f"works; {warns} warning(s) worth a look"
+    return "all good"
