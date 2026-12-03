@@ -23,6 +23,7 @@ from serverclaim import config
 from serverclaim import fmt
 from serverclaim import monitor
 from serverclaim import output
+from serverclaim import sprites
 
 COLOR = {
     "IDLE": "#98c379",
@@ -207,6 +208,9 @@ class ServerCard(widgets.Static, can_focus=True):
         st = r["status"]
         w = max(20, self.size.width - 4)
         bw = max(8, w - 18)
+        # the mascot sits beside the first rows when the card is wide enough
+        icon = getattr(self.app, "icons", True) and w >= 46
+        wt = w - sprites.WIDTH - 2 if icon else w
         now = time.time()
         lines = []
 
@@ -241,7 +245,7 @@ class ServerCard(widgets.Static, can_focus=True):
                     meta.append(f" · +{len(acts) - 1} more",
                                 style=COLOR[acts[1]["kind"]])
                 lines.append(meta)
-                lines.append(progress_row(a, bw))
+                lines.append(progress_row(a, max(8, wt - 18)))
             else:
                 if c:
                     text, color = "free, but claimed", COLOR["CLAIM"]
@@ -277,6 +281,14 @@ class ServerCard(widgets.Static, can_focus=True):
             lines.append(t)
         else:
             lines.append(rich_text.Text(""))
+        if icon:
+            while len(lines) < sprites.ROWS:
+                lines.append(rich_text.Text(""))
+            look = sprites.card_state(r, analyze.gpu_full(r), bool(c), now)
+            for i, row in enumerate(sprites.render(look)):
+                lines[i].truncate(wt, overflow="ellipsis", pad=True)
+                lines[i].append("  ")
+                lines[i].append_text(row)
 
         if st not in ("DOWN", "?"):
             cpu = r["load"] / max(r["ncpu"], 1)
@@ -558,6 +570,7 @@ class ServerClaimApp(textual_app.App):
         self.cols = 3
         self.self_collect = False
         self._ev_seen = 0.0
+        self.icons = cfg.get("icons", True)
         self._ticks = 0
 
     def compose(self) -> textual_app.ComposeResult:

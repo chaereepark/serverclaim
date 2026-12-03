@@ -68,7 +68,9 @@ serverclaim --brief                  # one line per server
 
 ## Using the dashboard
 
-<img src="docs/dashboard.svg" alt="serverclaim dashboard: one card per server with status, job summary, progress and ETA, claim, CPU/MEM/GPU/disk and a 4 h timeline" width="100%">
+<img src="docs/dashboard.svg" alt="serverclaim dashboard: one card per server with status, job summary, progress and ETA, claim, a pixel mascot coloured by state, CPU/MEM/GPU/disk and a 4 h timeline" width="100%">
+
+The mascot on each card shows the state at a glance: blue busy or claimed, green free, amber stalled, red failed, gray down.
 
 `Enter` details · `c` claim / release · `t` timeline 1h/4h/12h · `e` events · `r` refresh · `q` quit
 

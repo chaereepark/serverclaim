@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Dashboard cards show the mascot in pixel art (`▀` half blocks, any terminal), coloured like the
+  notification icons: blue busy or claimed, green free, amber stalled, red failed, gray down.
+  `"icons": false` hides it.
 - Notifications show the mascot's look for the result (OK, FAIL, stall, released claim), with
   "<host> · <result>" as the title, at normal urgency. The dashboard shows "probing N servers…"
   until the first probe arrives; `serverclaim doctor` ends with a one-line summary in a terminal.

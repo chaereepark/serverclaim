@@ -28,6 +28,8 @@ Lookup order for `servers.json`: `--config`, `$SERVERCLAIM_CONFIG`, `~/.config/s
 
 `host: null` is the local machine. `sim_rank` / `train_rank` decide which host `pick` and `wait` prefer (lower first); a host without one is never offered for that kind of job.
 
+Each dashboard card shows the mascot in pixel art when the card is wide enough: blue busy or claimed, green free, amber stalled, red when the last job failed, gray when down. `"icons": false` at the top level of `servers.json` hides it.
+
 ## rules.json
 
 The defaults recognise common simulators (`gzserver`, `gz sim`, Isaac Sim, CARLA, Webots) and training launchers (`train*.py`, `torchrun`, `deepspeed`, `accelerate launch`, …). Anything specific to your lab goes in `rules.json`:
