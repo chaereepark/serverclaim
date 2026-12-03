@@ -16,6 +16,12 @@ SMILE = (f'<path d="M45 72 Q52 80 59 72" stroke="{INK}" stroke-width="3.5" '
 CHEEKS = ('<ellipse cx="24" cy="74" rx="7" ry="4" fill="#ff8fab" '
           'opacity="0.75"/><ellipse cx="80" cy="74" rx="7" ry="4" '
           'fill="#ff8fab" opacity="0.75"/>')
+# body colours (main, top, front panel) per result
+BLUE = ("#6c7fa8", "#7d90ba", "#5a6c93")
+GREEN = ("#5fa577", "#72b98a", "#4d8a62")
+RED = ("#c8606b", "#d9737d", "#a94e58")
+AMBER = ("#c9a04f", "#d8b264", "#a8843d")
+GRAY = ("#8a8f9c", "#9ca1ad", "#737885")
 LINE = f'stroke="{INK}" stroke-width="4" stroke-linecap="round" fill="none"'
 
 FACES = {
@@ -27,7 +33,8 @@ FACES = {
         dict(face=(f'<path d="M29 60 Q36 50 43 60" {LINE}/>'
                    f'<path d="M61 60 Q68 50 75 60" {LINE}/>'
                    f'<path d="M42 70 Q52 84 62 70 Z" fill="{INK}"/>' + CHEEKS),
-             led="#98e2a0"),
+             led="#98e2a0",
+             body=GREEN),
     # job FAILED: X eyes, wobbly mouth, sweat drop
     "fail":
         dict(face=(f'<path d="M30 52 L42 64 M42 52 L30 64" {LINE}/>'
@@ -35,7 +42,8 @@ FACES = {
                    f'<path d="M43 76 Q47 72 52 76 Q57 80 61 76" {LINE}/>'
                    '<path d="M16 38 Q21 46 16 50 Q11 46 16 38 Z" '
                    'fill="#8fd3ff"/>'),
-             led="#e06c75"),
+             led="#e06c75",
+             body=RED),
     # job STALLED: sleepy eyes, small mouth, z z
     "stall":
         dict(face=(f'<path d="M30 60 L42 60" {LINE}/>'
@@ -44,16 +52,18 @@ FACES = {
                    '<text x="0" y="22" font-family="sans-serif" '
                    'font-weight="800" font-size="16" fill="#ffd27a">z'
                    '<tspan dx="1" dy="-8" font-size="12">z</tspan></text>'),
-             led="#ffd27a"),
+             led="#ffd27a",
+             body=AMBER),
     # claim released / unused: neutral face, flag lowered
     "claim":
         dict(face=EYES_OPEN + f'<path d="M45 75 L59 75" {LINE}/>',
              led="#8a94a8",
-             flag="down"),
+             flag="down",
+             body=GRAY),
 }
 
 
-def svg(face, led, flag="up"):
+def svg(face, led, flag="up", body=BLUE):
     if flag == "up":
         pole = ('<rect x="104" y="6" width="5" height="70" rx="2.5" '
                 'fill="#8a94a8"/><path d="M109 8 Q124 4 136 12 Q124 20 109 22 '
@@ -74,9 +84,9 @@ def svg(face, led, flag="up"):
     <rect x="22" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
     <rect x="62" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
     <path d="M8 70 Q-4 78 2 90" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
-    <rect x="6" y="30" width="92" height="86" rx="20" fill="#6c7fa8"/>
-    <rect x="6" y="30" width="92" height="40" rx="20" fill="#7d90ba"/>
-    <rect x="16" y="96" width="72" height="10" rx="5" fill="#5a6c93"/>
+    <rect x="6" y="30" width="92" height="86" rx="20" fill="{body[0]}"/>
+    <rect x="6" y="30" width="92" height="40" rx="20" fill="{body[1]}"/>
+    <rect x="16" y="96" width="72" height="10" rx="5" fill="{body[2]}"/>
     <circle cx="24" cy="101" r="3" fill="{led}"/>
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>

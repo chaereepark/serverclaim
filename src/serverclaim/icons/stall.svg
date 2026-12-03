@@ -4,9 +4,9 @@
     <rect x="22" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
     <rect x="62" y="112" width="20" height="10" rx="5" fill="#4a5468"/>
     <path d="M8 70 Q-4 78 2 90" stroke="#4a5468" stroke-width="7" stroke-linecap="round" fill="none"/>
-    <rect x="6" y="30" width="92" height="86" rx="20" fill="#6c7fa8"/>
-    <rect x="6" y="30" width="92" height="40" rx="20" fill="#7d90ba"/>
-    <rect x="16" y="96" width="72" height="10" rx="5" fill="#5a6c93"/>
+    <rect x="6" y="30" width="92" height="86" rx="20" fill="#c9a04f"/>
+    <rect x="6" y="30" width="92" height="40" rx="20" fill="#d8b264"/>
+    <rect x="16" y="96" width="72" height="10" rx="5" fill="#a8843d"/>
     <circle cx="24" cy="101" r="3" fill="#ffd27a"/>
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
