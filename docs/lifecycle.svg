@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 290" width="1020" height="290" font-family="Arial, 'Helvetica Neue', Helvetica, 'Liberation Sans', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1020" height="290" rx="16" fill="#ffffff"/>
+  <text x="30" y="46" font-size="16" font-weight="700" fill="#0f172a">One job, as an agent session sees it</text>
+
+  <!-- 1 queued -->
+  <rect x="30" y="74" width="168" height="112" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="44" y="100" font-size="14" font-weight="700" fill="#0f172a">1 · queued</text>
+  <text x="44" y="124" font-size="12" fill="#475569">all hosts busy</text>
+  <text x="44" y="142" font-size="12" fill="#475569">FIFO across sessions</text>
+  <text x="44" y="160" font-size="12" fill="#475569">pick cannot jump it</text>
+
+  <!-- 2 claimed -->
+  <rect x="228" y="74" width="168" height="112" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="242" y="100" font-size="14" font-weight="700" fill="#0f172a">2 · claimed</text>
+  <text x="242" y="124" font-size="12" fill="#475569">owned by this session</text>
+  <text x="242" y="142" font-size="12" fill="#475569">others get exit 2</text>
+  <text x="242" y="160" font-size="12" fill="#475569">freed if no job in 30 min</text>
+
+  <!-- 3 running -->
+  <rect x="426" y="74" width="168" height="112" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="440" y="100" font-size="14" font-weight="700" fill="#0f172a">3 · running</text>
+  <text x="440" y="124" font-size="12" fill="#475569">shown by its summary</text>
+  <text x="440" y="142" font-size="12" fill="#475569">progress + ETA</text>
+  <text x="440" y="160" font-size="12" fill="#475569">STALL when silent</text>
+
+  <!-- 4 ended (accent) -->
+  <rect x="624" y="74" width="168" height="112" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="638" y="100" font-size="14" font-weight="700" fill="#1e3a8a">4 · ended</text>
+  <text x="638" y="124" font-size="12" fill="#1e3a8a">log tail re-read</text>
+  <text x="638" y="142" font-size="12" fill="#1e3a8a">judged OK / FAIL / ?</text>
+  <text x="638" y="160" font-size="12" fill="#1e3a8a">claim auto-released</text>
+
+  <!-- 5 told -->
+  <rect x="822" y="74" width="168" height="112" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="836" y="100" font-size="14" font-weight="700" fill="#0f172a">5 · told</text>
+  <text x="836" y="124" font-size="12" fill="#475569">desktop pop-up, notify.cmd</text>
+  <text x="836" y="142" font-size="12" fill="#475569">watch exits with it:</text>
+  <text x="836" y="160" font-size="12" fill="#475569">0 OK · 2 FAIL · 4 STALL</text>
+
+  <!-- arrows -->
+  <path d="M198,130 L224,130" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <path d="M396,130 L422,130" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <path d="M594,130 L620,130" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <path d="M792,130 L818,130" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <!-- commands -->
+  <g font-size="12" fill="#0f172a">
+    <rect x="30" y="206" width="168" height="34" rx="8" fill="#f1f5f9"/>
+    <text x="44" y="228">serverclaim wait sim</text>
+    <rect x="228" y="206" width="168" height="34" rx="8" fill="#f1f5f9"/>
+    <text x="242" y="228">serverclaim claim s2 "…"</text>
+    <rect x="426" y="206" width="168" height="34" rx="8" fill="#f1f5f9"/>
+    <text x="440" y="228">SERVERCLAIM_NOTE</text>
+    <rect x="624" y="206" width="168" height="34" rx="8" fill="#f1f5f9"/>
+    <text x="638" y="228">serverclaim watch s2</text>
+    <rect x="822" y="206" width="168" height="34" rx="8" fill="#f1f5f9"/>
+    <text x="836" y="228">rules: notify.desktop / cmd</text>
+  </g>
+  <text x="30" y="270" font-size="12" fill="#64748b">Agents run wait and watch in the background, so nothing polls in a sleep loop.</text>
+</svg>

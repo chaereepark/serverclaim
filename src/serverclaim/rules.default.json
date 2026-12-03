@@ -1,0 +1,85 @@
+{
+  "detect": {
+    "sim": [
+      "(^|/)gzserver\\b",
+      "\\bgz sim\\b",
+      "(^|/)isaac-sim\\.sh\\b",
+      "\\bCarlaUE4\\b",
+      "(^|/)webots-bin\\b"
+    ],
+    "sim_count_root": false,
+    "runner": "\\b(run_sim\\S*\\.sh)",
+    "launch": "roslaunch\\s+\\S*?(\\w*sim\\w*\\.launch)",
+    "train": [
+      "(^|[\\s/])(train|[\\w-]*_train)\\w*\\.py",
+      "\\bppo\\w*\\.py",
+      "\\btorchrun\\b",
+      "\\baccelerate\\s+launch",
+      "\\bdeepspeed\\b",
+      "\\bfit\\.py"
+    ],
+    "eval": [
+      "(^|[\\s/_-])(eval|evaluate|evaluation|evaluator|test|tests|testing|infer|inference|predict|prediction|benchmark|bench)([_-][\\w-]*)?\\.(py|sh)\\b",
+      "\\bpytest\\b",
+      "\\blm_eval\\b"
+    ],
+    "data": [
+      "(^|[\\s/_-])(preprocess|preprocessing|prepare|preparation|prep|convert|conversion|converter|extract|extraction|extractor|ingest|ingestion|export|exporter|dataset|datasets|etl|clean|cleaning|annotate|annotation|augment|augmentation)([_-][\\w-]*)?\\.(py|sh)\\b",
+      "(^|/)ffmpeg\\s"
+    ],
+    "build": "^(\\S*/)?bazel\\s+(build|run|test)\\b|^docker\\s+build\\b",
+    "queue": "queue|chain|batch",
+    "ignore": "<defunct>|\\bgrep\\b|vscode-server|pylance",
+    "job_pgrep": "run_sim|train|ppo|torchrun|deepspeed|accelerate|fit\\.py|eval|infer|predict|bench|pytest|preprocess|prep|convert|extract|ingest|export|dataset",
+    "log_pgrep": "run_sim|train|ppo|torchrun|deepspeed|accelerate|fit\\.py|python|queue|chain",
+    "sim_heartbeat": "",
+    "gpu_train_min_mb": 1000,
+    "generic": {
+      "cpu_match": "(^|/)(python[\\d.]*|julia|Rscript|matlab)(\\s|$)",
+      "cpu_min": 80,
+      "min_minutes": 10,
+      "note_cpu_min": 1.0
+    }
+  },
+  "outcome": {
+    "fail": [
+      "EVENT FAIL",
+      "Traceback \\(most recent call last\\)",
+      "core dumped",
+      "Segmentation fault",
+      "CUDA out of memory",
+      "OutOfMemoryError",
+      "\\bKilled\\b",
+      "^\\w*Error: "
+    ],
+    "ok": [
+      "EVENT PASS",
+      "EVENT RESULT",
+      "(?i)\\btraining (complete|completed|finished|done)\\b"
+    ]
+  },
+  "stall_minutes": {
+    "SIM": 10,
+    "TRAIN": 30,
+    "EVAL": 30,
+    "DATA": 30,
+    "BUILD": 30,
+    "JOB": 30
+  },
+  "stale_hours": 6,
+  "stale_ignore": [],
+  "disk_paths": [
+    "$HOME"
+  ],
+  "claim": {
+    "start_grace_minutes": 30
+  },
+  "code": {
+    "every_minutes": 10,
+    "items": []
+  },
+  "notify": {
+    "desktop": true,
+    "cmd": null
+  }
+}

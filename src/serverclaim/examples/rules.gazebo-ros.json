@@ -1,0 +1,29 @@
+{
+  "_comment": "Gazebo + ROS sim farm: simulators in a root-owned docker container, runner scripts run_<flow>*.sh printing 'EVENT <phase> elapsed=<s>' lines, per-run logs in /tmp/simrun_*.log.",
+  "detect": {
+    "sim": [
+      "(^|/)gzserver\\b"
+    ],
+    "sim_count_root": true,
+    "runner": "\\b(run_(sim|eval)\\S*\\.sh)",
+    "train": [
+      "(^|[\\s/])(train|[\\w-]*_train)\\w*\\.py",
+      "\\bppo\\w*\\.py",
+      "\\btorchrun\\b",
+      "\\baccelerate\\s+launch",
+      "\\bdeepspeed\\b",
+      "\\bfit\\.py"
+    ],
+    "job_pgrep": "run_(sim|eval)|train|ppo|torchrun|deepspeed|fit\\.py",
+    "log_pgrep": "run_(sim|eval)|train|ppo|torchrun|deepspeed|fit\\.py|python|queue|chain",
+    "sim_heartbeat": "/tmp/simrun_*.log"
+  },
+  "disk_paths": [
+    "$HOME",
+    "/data"
+  ],
+  "stale_ignore": [
+    "rosbag record",
+    "rviz"
+  ]
+}

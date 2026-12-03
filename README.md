@@ -1,0 +1,138 @@
+<div align="center">
+
+# serverclaim
+
+**See what every GPU / simulation server is running, and let several AI agent sessions share them without stepping on each other.**
+
+One cron job, one bash probe per host over SSH, nothing to install on the servers.
+
+![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
+![license](https://img.shields.io/badge/license-MIT-green)
+![platform](https://img.shields.io/badge/platform-linux-informational)
+![servers](https://img.shields.io/badge/server%20side-ssh%20%2B%20bash%20only-success)
+
+<img src="docs/dashboard.svg" alt="serverclaim dashboard: one card per server with status, job summary, progress and ETA, claim, CPU/MEM/GPU/disk and a 4 h timeline" width="100%">
+
+</div>
+
+## Why serverclaim
+
+`nvitop` and `gpustat` show **how busy** a GPU is. They don't show **which experiment** is on it, **when it ends**, whether it **crashed an hour ago**, or **who gets the machine next**. That gap gets worse when the ones launching jobs are several Claude Code / Codex sessions: they all see the same idle box at once, poll in `sleep 60` loops, and ssh in to `tail` logs.
+
+### What only serverclaim does
+
+1. **Says what is being tested, not what is running.** Each job carries a one-line summary (`SERVERCLAIM_NOTE`), e.g. `"nav regression, hospital world"`, with progress and ETA.
+2. **Judges the result.** When a job disappears it re-reads the log and records **OK / FAIL / ?** with the failing line. Silent jobs are flagged **STALL**.
+3. **Keeps agent sessions from colliding.** Session-owned claims, a FIFO wait queue, and a Claude Code hook that refuses a launch on another session's host.
+4. **Replaces polling with blocking.** `wait` / `watch` exit when something happens, so an agent runs them in the background and is woken up.
+5. **Needs nothing on the servers.** ssh + bash + `ps` (+ `nvidia-smi`). No daemon, no root, works for jobs inside Docker.
+
+### Compared with other tools
+
+| | nvitop / gpustat / all-smi | Slurm / Kubernetes | claude-squad / vibe-kanban | **serverclaim** |
+|---|:-:|:-:|:-:|:-:|
+| Live per-process GPU detail | ✅ | partial | – | coarse |
+| *What* experiment + progress / ETA | – | job name | – | ✅ |
+| Finished OK / FAIL, with the error line | – | exit code | – | ✅ |
+| Stall detection | – | – | – | ✅ |
+| Agent sessions share hosts safely | – | not agent-aware | manages sessions, not machines | ✅ |
+| Setup on servers | install per host | cluster + root | – | **ssh only** |
+| Enforces allocation | – | ✅ | – | ❌ advisory |
+
+serverclaim is not a scheduler: nothing is enforced and people keep using the servers as before. It sits on top of whatever already launches your jobs.
+
+## Quick start
+
+```sh
+git clone <this repo> ~/tools/serverclaim
+uv tool install -e '~/tools/serverclaim[desktop]'   # or: pipx install -e ~/tools/serverclaim
+
+serverclaim init --from-ssh-config   # hosts from ~/.ssh/config
+serverclaim collector install        # probe every minute (systemd timer or crontab)
+serverclaim doctor                   # checks ssh, collector, cache; says what to fix
+
+serverclaim                          # dashboard
+serverclaim --brief                  # one line per server
+```
+
+Python 3.10+. Servers need `ssh` (key auth), `bash`, `ps`, and `nvidia-smi` where there are GPUs.
+
+## Using the dashboard
+
+<img src="docs/dashboard.gif" alt="Dashboard walk-through: moving between server cards, opening a running job's details, a failed job's error line, claiming a free host by hand, and switching the timeline range" width="100%">
+
+`Enter` details · `c` claim / release · `t` timeline 1h/4h/12h · `e` events · `r` refresh · `q` quit
+
+## From the command line
+
+<img src="docs/demo.svg" alt="Animated terminal: brief overview, status and a refused claim, waiting in the queue until a host frees up, then watch reporting a FAIL and log showing the error" width="100%">
+
+```text
+$ serverclaim --brief --short
+idle: gpu-2, sim-2 | busy: workstation(TRAIN), gpu-1(TRAIN), sim-1(SIM) | claimed: sim-3 | waiting: 1 train
+gpu-1   TRAIN  9h00m  "detector fine-tune, 8xGPU"  [31/50 (62%) ETA ~5h30m, STALL: no output for 41m]
+gpu-2   IDLE   3h00m  last job "tokenizer sweep v3" FAIL 40m ago (CUDA out of memory)
+sim-1   SIM    5h00m  "nav regression, hospital world"  [batch 7/12 ETA ~3h35m]
+sim-3   IDLE     10m  CLAIMED by claude-3b8f2d10: "mapping smoke test" (released in 25m if nothing starts)
+```
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `serverclaim status <host>` | `IDLE` / `MINE` (0), `BUSY <TRAIN\|EVAL\|DATA\|SIM\|GPU-FULL…>` (1), `RESERVED <CLAIMED\|QUEUED>` (2) |
+| `serverclaim pick sim\|train --claim "<note>"` | Claim the best free host |
+| `serverclaim wait sim\|train --claim "<note>"` | Queue until one frees up, then claim it |
+| `serverclaim watch <host>` | Block until the job ends; exit code = outcome |
+| `serverclaim log <host>` | Tail the job's log (via `docker exec` if needed) |
+| `serverclaim release <host>` | Drop your claim |
+
+Exit codes: `0` = usable by you, `1` = busy, `2` = reserved by another session. All commands and codes → [docs/commands.md](docs/commands.md).
+
+## For AI agent sessions
+
+Paste into `CLAUDE.md`:
+
+```markdown
+Before running anything on a server, run `serverclaim status <host>` (exit 0 = free or yours).
+To launch: `serverclaim pick sim|train --claim "<what this tests>"` (or `wait …` in the background when
+nothing is free), then start the job with `SERVERCLAIM_NOTE="<what this tests>"` in its environment.
+Exit 1 = busy, 2 = claimed by another session: pick another host, never --force.
+After launching, run `serverclaim watch <host>` in the background; its exit code is the outcome.
+Read logs with `serverclaim log <host>`, not ssh + tail.
+```
+
+Or go further with the MCP server (`claude mcp add --scope user serverclaim -- serverclaim mcp`) or the plugin, which adds the `PreToolUse` hook → [docs/agents.md](docs/agents.md).
+
+## How it works
+
+<img src="docs/architecture.svg" alt="Hosts are probed by the collector over ssh every minute; results go to a cache of JSON files; the dashboard, CLI and agent sessions read the cache" width="100%">
+
+- **One writer.** Only the collector probes hosts (in parallel, over SSH) and writes `~/.cache/serverclaim/`. Everyone else reads the cache, so ten sessions asking at once cost nothing.
+- **Rules, not agents.** Process patterns in `rules.json` classify SIM / TRAIN / BUILD; stdout is read through `/proc/<pid>/fd/1`.
+- **Debounced.** `DOWN` and `IDLE` need two probes in a row, so the gap between batch runs does not end a job.
+
+## Limitations
+
+- **Advisory only**: a session that ignores claims can still launch on a claimed host.
+- OK / FAIL comes from log text; a job that dies silently is `?`.
+- Personal mode keeps claims in local files, so all sessions must run on one machine. Team mode is lightly tested.
+
+Full list → [docs/development.md](docs/development.md#limitations-in-detail).
+
+## Docs
+
+| | |
+|---|---|
+| [Commands](docs/commands.md) | Every command, exit codes, output formats |
+| [Configuration](docs/configuration.md) | `servers.json`, `rules.json`, notifications, team mode, detection rules |
+| [Agents](docs/agents.md) | CLI / MCP / plugin setup, claims, the hook |
+| [Development](docs/development.md) | Tests, style, regenerating images, detailed limitations |
+| [Security](SECURITY.md) | What runs where, trust boundaries, how to report a vulnerability |
+| [Changelog](CHANGELOG.md) | Changes per release |
+
+## Credits & License
+
+Dashboard layout inspired by [all-smi](https://github.com/cccvu/all-smi) and [nvitop-cluster](https://github.com/Micuks/nvitop-cluster). Built with [Textual](https://github.com/Textualize/textual) and [Rich](https://github.com/Textualize/rich).
+
+[MIT](LICENSE) © chaereepark

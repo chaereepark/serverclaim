@@ -1,0 +1,31 @@
+{
+  "mode": "personal",
+  "team": {
+    "cache_dir": "/shared/serverclaim",
+    "users": "*"
+  },
+  "interval_sec": 60,
+  "servers": [
+    {
+      "name": "Local",
+      "host": null,
+      "sim_rank": 1,
+      "train_rank": 2
+    },
+    {
+      "name": "GPU Server A",
+      "host": "user@10.0.0.11",
+      "aliases": [
+        "a",
+        "gpua"
+      ],
+      "train_rank": 1,
+      "train_note": "cu128 torch"
+    },
+    {
+      "name": "Sim Server B",
+      "host": "user@10.0.0.12",
+      "sim_rank": 1
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "serverclaim"
+dynamic = ["version"]
+description = "See what every GPU / simulation server is running, and let AI agent sessions share them safely"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "chaereepark" }]
+requires-python = ">=3.10"
+dependencies = ["textual>=0.80", "rich>=13"]
+classifiers = [
+  "Environment :: Console",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Monitoring",
+]
+
+[project.optional-dependencies]
+desktop = ["python-xlib>=0.33"]
+dev = ["pytest>=8", "pytest-cov>=5"]
+
+[project.scripts]
+serverclaim = "serverclaim.cli:main"
+serverclaim-launch = "serverclaim.launch:main"
+# old names, kept so existing hooks, timers and scripts keep working
+servermon = "serverclaim.cli:main"
+servermon-launch = "serverclaim.launch:main"
+
+[tool.hatch.version]
+path = "src/serverclaim/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/serverclaim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# Google Python Style Guide: https://google.github.io/styleguide/pyguide.html
+[tool.yapf]
+based_on_style = "google"
+
+[tool.isort]
+profile = "google"
+src_paths = ["src", "tests", "tools"]
+
+# Settings from Google's pylintrc (https://google.github.io/styleguide/pylintrc)
+# that matter for this code; `pylint src tests tools` needs no other config.
+[tool.pylint.main]
+init-hook = "import sys; sys.path[:0] = ['src', 'tests']"
+jobs = 4
+
+[tool.pylint."messages control"]
+disable = [
+  "R", "abstract-method", "arguments-differ", "attribute-defined-outside-init",
+  "c-extension-no-member", "consider-using-enumerate", "fixme",
+  "global-statement", "implicit-str-concat", "import-error", "locally-disabled",
+  "missing-function-docstring", "no-member", "no-name-in-module",
+  "signature-differs", "suppressed-message", "trailing-newlines",
+  "unnecessary-pass", "useless-else-on-loop", "useless-suppression",
+  "wrong-import-order",
+]
+
+[tool.pylint.reports]
+reports = false
+score = false
+
+[tool.pylint.basic]
+good-names = ["main", "_"]
+bad-names = []
+function-rgx = "^(?:(?P<exempt>setUp|tearDown|setUpModule|tearDownModule)|(?P<camel_case>_?[A-Z][a-zA-Z0-9]*)|(?P<snake_case>_?[a-z][a-z0-9_]*))$"
+variable-rgx = "^[a-z][a-z0-9_]*$"
+const-rgx = "^(_?[A-Z][A-Z0-9_]*|__[a-z0-9_]+__|_?[a-z][a-z0-9_]*)$"
+attr-rgx = "^_{0,2}[a-z][a-z0-9_]*$"
+argument-rgx = "^[a-z][a-z0-9_]*$"
+class-attribute-rgx = "^(_?[A-Z][A-Z0-9_]*|__[a-z0-9_]+__|_?[a-z][a-z0-9_]*)$"
+inlinevar-rgx = "^[a-z][a-z0-9_]*$"
+class-rgx = "^_?[A-Z][a-zA-Z0-9]*$"
+module-rgx = "^(_?[a-z][a-z0-9_]*|__init__)$"
+no-docstring-rgx = "(__.*__|main|test.*|.*test|.*Test)$"
+docstring-min-length = 12
+
+[tool.pylint.format]
+max-line-length = 80
+indent-string = "    "
+indent-after-paren = 4
+max-module-lines = 99999
+ignore-long-lines = "^\\s*(# )?<?https?://\\S+>?$|^\\s*(from\\s+\\S+\\s+)?import\\s+.+$"
+
+[tool.pylint.string]
+check-quote-consistency = true
+
+[tool.pylint.variables]
+dummy-variables-rgx = "^\\*{0,2}(_$|unused_|dummy_)"

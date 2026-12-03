@@ -1,0 +1,8 @@
+{"servers": [
+ {"name": "workstation", "host": null, "aliases": ["ws"], "sim_rank": 2, "train_rank": 2},
+ {"name": "gpu-1", "host": "me@gpu-1.lab", "aliases": ["g1"], "train_rank": 1},
+ {"name": "gpu-2", "host": "me@gpu-2.lab", "aliases": ["g2"], "train_rank": 1},
+ {"name": "sim-1", "host": "me@sim-1.lab", "aliases": ["s1"], "sim_rank": 1},
+ {"name": "sim-2", "host": "me@sim-2.lab", "aliases": ["s2"], "sim_rank": 1},
+ {"name": "sim-3", "host": "me@sim-3.lab", "aliases": ["s3"], "sim_rank": 1}
+]}
