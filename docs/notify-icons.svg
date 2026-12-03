@@ -11,7 +11,6 @@
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
     <circle cx="52" cy="14" r="6" fill="#98e2a0"/>
-    <path d="M29 60 Q36 50 43 60" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M61 60 Q68 50 75 60" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M42 70 Q52 84 62 70 Z" fill="#1f2430"/><ellipse cx="24" cy="74" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/><ellipse cx="80" cy="74" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
   </g>
 </svg><text x="65" y="150" text-anchor="middle">job OK</text></g><g transform="translate(150 0)"><svg width="130" height="130" viewBox="0 0 160 160">
   <g transform="translate(14 14)">
@@ -26,7 +25,6 @@
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
     <circle cx="52" cy="14" r="6" fill="#e06c75"/>
-    <path d="M30 52 L42 64 M42 52 L30 64" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M62 52 L74 64 M74 52 L62 64" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M43 76 Q47 72 52 76 Q57 80 61 76" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M16 38 Q21 46 16 50 Q11 46 16 38 Z" fill="#8fd3ff"/>
   </g>
 </svg><text x="65" y="150" text-anchor="middle">job FAIL</text></g><g transform="translate(300 0)"><svg width="130" height="130" viewBox="0 0 160 160">
   <g transform="translate(14 14)">
@@ -41,7 +39,6 @@
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
     <circle cx="52" cy="14" r="6" fill="#ffd27a"/>
-    <path d="M30 60 L42 60" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M62 60 L74 60" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="52" cy="75" rx="4" ry="3" fill="#1f2430"/><text x="0" y="22" font-family="sans-serif" font-weight="800" font-size="16" fill="#ffd27a">z<tspan dx="1" dy="-8" font-size="12">z</tspan></text>
   </g>
 </svg><text x="65" y="150" text-anchor="middle">stalled</text></g><g transform="translate(450 0)"><svg width="130" height="130" viewBox="0 0 160 160">
   <g transform="translate(14 14)">
@@ -56,6 +53,5 @@
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
     <circle cx="52" cy="14" r="6" fill="#8a94a8"/>
-    <ellipse cx="36" cy="58" rx="7" ry="9" fill="#1f2430"/><ellipse cx="68" cy="58" rx="7" ry="9" fill="#1f2430"/><circle cx="38.5" cy="54.5" r="2.6" fill="#fff"/><circle cx="70.5" cy="54.5" r="2.6" fill="#fff"/><path d="M45 75 L59 75" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/>
   </g>
 </svg><text x="65" y="150" text-anchor="middle">claim released</text></g></svg>

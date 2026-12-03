@@ -5,7 +5,7 @@
 - Dashboard cards show a small mascot (6x2 cells of `▀` half blocks, no face, any terminal),
   coloured like the notification icons: blue busy or claimed, green free, amber stalled, red failed, gray down.
   `"icons": false` hides it.
-- Notifications show the mascot's look for the result (OK, FAIL, stall, released claim), with
+- Notifications show the mascot coloured by result (OK, FAIL, stall, released claim), with
   "<host> · <result>" as the title, at normal urgency. The dashboard shows "probing N servers…"
   until the first probe arrives; `serverclaim doctor` ends with a one-line summary in a terminal.
 - `cli.py` (3,000 lines) split into modules by role; see [Code layout](docs/development.md#code-layout).

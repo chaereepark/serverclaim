@@ -11,6 +11,5 @@
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
     <circle cx="52" cy="14" r="6" fill="#e06c75"/>
-    <path d="M30 52 L42 64 M42 52 L30 64" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M62 52 L74 64 M74 52 L62 64" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M43 76 Q47 72 52 76 Q57 80 61 76" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M16 38 Q21 46 16 50 Q11 46 16 38 Z" fill="#8fd3ff"/>
   </g>
 </svg>

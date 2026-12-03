@@ -11,6 +11,5 @@
     <circle cx="34" cy="101" r="3" fill="#ffd27a"/>
     <rect x="50" y="16" width="4" height="16" rx="2" fill="#4a5468"/>
     <circle cx="52" cy="14" r="6" fill="#98e2a0"/>
-    <path d="M29 60 Q36 50 43 60" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M61 60 Q68 50 75 60" stroke="#1f2430" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M42 70 Q52 84 62 70 Z" fill="#1f2430"/><ellipse cx="24" cy="74" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/><ellipse cx="80" cy="74" rx="7" ry="4" fill="#ff8fab" opacity="0.75"/>
   </g>
 </svg>
