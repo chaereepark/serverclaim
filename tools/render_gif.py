@@ -22,14 +22,15 @@ CAPTION_H = 56
 # (keys to press, caption, seconds on screen)
 STEPS = [
     ([], "One card per server: what is being tested, progress, ETA, claim",
-     3.5),
-    (["right"], "Arrow keys move between servers", 1.5),
-    (["enter"], "Enter: details of the running job, its progress and log", 4.0),
-    (["escape", "right"], "gpu-2 is idle; its last job failed", 2.0),
-    (["enter"], "The failed job's error line, read from its log", 4.0),
-    (["escape", "right", "right"], "sim-2 is free", 1.5),
-    (["c"], "c: hold a host by hand; agent sessions are told to ask you", 3.5),
-    (["t"], "t: timeline 1h / 4h / 12h", 3.5),
+     2.2),
+    (["right"], "Arrow keys move between servers", 0.9),
+    (["enter"], "Enter: details of the running job, its progress and log", 2.4),
+    (["escape", "right"], "gpu-2: last job FAILED; others now fill its GPUs",
+     1.4),
+    (["enter"], "The failed job's error line, read from its log", 2.2),
+    (["escape", "right", "right"], "sim-2 is free", 0.9),
+    (["c"], "c: hold a host by hand; agent sessions are told to ask you", 2.0),
+    (["t"], "t: timeline 1h / 4h / 12h", 1.8),
 ]
 
 
