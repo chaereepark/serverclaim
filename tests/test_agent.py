@@ -4,15 +4,23 @@ Nothing here touches the real crontab, systemd, desktop or servers.
 """
 import io
 import json
+import shutil
+import subprocess
 
 import pytest
 
 import conftest
 from conftest import result
+from serverclaim import claims
 from serverclaim import cli
+from serverclaim import config
+from serverclaim import fmt
 from serverclaim import hook
 from serverclaim import install
 from serverclaim import mcp
+from serverclaim import monitor
+from serverclaim import probe
+from serverclaim import store
 
 
 def rpc(msgs):
@@ -128,9 +136,9 @@ def test_desktop_notify(monkeypatch):
     class P:
         returncode = 0
 
-    monkeypatch.setattr(cli.shutil, "which", lambda x: "/bin/notify-send")
+    monkeypatch.setattr(shutil, "which", lambda x: "/bin/notify-send")
     monkeypatch.setattr(
-        cli.subprocess, "run", lambda argv, **kw: sent.append(
+        subprocess, "run", lambda argv, **kw: sent.append(
             (argv, kw["env"])) or P())
     rules = {"notify": {"desktop": True}}
     text = "[serverclaim] gpu-1: TRAIN \"x\" ended after 1h -> FAIL (boom)"
@@ -147,10 +155,10 @@ def test_desktop_notify(monkeypatch):
 @pytest.fixture(name="hosts")
 def fixture_hosts(env):
     cfg = env.load()
-    mon = cli.Monitor(cfg)
+    mon = monitor.Monitor(cfg)
     for n in mon.names:
         mon.results[n] = result(state_since=0)
-    cli.write_json(cli.LATEST, dict(t=0, results=mon.results))
+    store.write_json(config.LATEST, dict(t=0, results=mon.results))
     return cfg, mon
 
 
@@ -177,7 +185,7 @@ def test_hook_finds_ssh_launches_only(hosts):
 def test_hook_denies_other_sessions_claim(hosts, monkeypatch):
     _, mon = hosts
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-bbbb")
-    cli.do_claim(mon, "beta", "theirs", "other", 12, True, False)
+    claims.do_claim(mon, "beta", "theirs", "other", 12, True, False)
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-aaaa")
     out = run_hook("ssh me@beta.lab 'SERVERCLAIM_NOTE=x nohup python t.py &'")
     hs = out["hookSpecificOutput"]
@@ -199,17 +207,17 @@ def test_hook_reminds_to_claim_and_note(hosts):
 
 def test_hook_silent_for_own_claim_with_note(hosts):
     _, mon = hosts
-    cli.do_claim(mon, "beta", "mine", "me", 12, True, False)
+    claims.do_claim(mon, "beta", "mine", "me", 12, True, False)
     assert run_hook(
         "ssh me@beta.lab 'SERVERCLAIM_NOTE=x nohup python t.py &'") is None
 
 
 def test_fit_width_counts_wide_characters():
     text = "short\n" + "a" * 30 + "\n" + "가" * 20
-    out = cli.fit_width(text, 21).splitlines()
+    out = fmt.fit_width(text, 21).splitlines()
     assert out[0] == "short"
     assert out[1] == "a" * 20 + "…"
-    assert cli.display_width(out[2]) <= 21 and out[2].endswith("…")
+    assert fmt.display_width(out[2]) <= 21 and out[2].endswith("…")
 
 
 def test_doctor_rows(env, monkeypatch, capsys):
@@ -226,7 +234,7 @@ def test_doctor_rows(env, monkeypatch, capsys):
             return P("", "ssh: connect to host beta.lab port 22: timed out")
         return P("@@OK\ngpu=2\npgrep\n")
 
-    monkeypatch.setattr(cli, "run_script", fake)
+    monkeypatch.setattr(probe, "run_script", fake)
     monkeypatch.setattr(doctor.install, "status", lambda: ["crontab: x"])
     assert doctor.main([]) == 1
     out = capsys.readouterr().out

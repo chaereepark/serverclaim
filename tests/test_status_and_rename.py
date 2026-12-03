@@ -10,9 +10,18 @@ import pytest
 import conftest
 from conftest import probe_raw
 from conftest import result
+from serverclaim import analyze
+from serverclaim import claims
 from serverclaim import cli
+from serverclaim import config
+from serverclaim import fmt
 from serverclaim import hook
 from serverclaim import install
+from serverclaim import monitor
+from serverclaim import notify
+from serverclaim import output
+from serverclaim import probe
+from serverclaim import store
 
 ME = 1000
 
@@ -20,7 +29,7 @@ ME = 1000
 @pytest.fixture(name="mon")
 def fixture_mon(env):
     """All four test hosts idle, cache written."""
-    m = cli.Monitor(env.load())
+    m = monitor.Monitor(env.load())
     for n in m.names:
         m.results[n] = result(state_since=0)
     save(m)
@@ -29,7 +38,7 @@ def fixture_mon(env):
 
 def save(m):
     m.last_check = time.time()
-    cli.write_json(cli.LATEST, dict(t=m.last_check, results=m.results))
+    store.write_json(config.LATEST, dict(t=m.last_check, results=m.results))
 
 
 def status(m, names, capsys):
@@ -64,11 +73,11 @@ def test_idle_and_busy(mon, capsys):
     assert out == [["IDLE"]] and code == 0
     out, code = status(mon, "beta", capsys)
     assert out[0][:2] == ["BUSY", "EVAL"] and '"policy eval"' in out[0][2]
-    assert code == cli.EXIT_BUSY
+    assert code == config.EXIT_BUSY
 
 
 def test_mine_with_and_without_a_job(mon, capsys):
-    cli.do_claim(mon, "alpha", "mine", "me", 12, True, False)
+    claims.do_claim(mon, "alpha", "mine", "me", 12, True, False)
     out, code = status(mon, "alpha", capsys)
     assert out[0][0] == "MINE" and out[0][1] == "" and code == 0
     mon.results["alpha"] = result("TRAIN", [act()])
@@ -83,14 +92,14 @@ def test_down_and_failed_probe(mon, capsys):
     save(mon)
     out, code = status(mon, "alpha,beta", capsys)
     assert [o[:2] for o in out] == [["alpha", "DOWN"], ["beta", "DOWN"]]
-    assert code == cli.EXIT_BUSY
+    assert code == config.EXIT_BUSY
 
 
 def test_legacy_sim_train_in_old_cache(mon, capsys):
     mon.results["alpha"] = result("SIM+TRAIN", [act()])
     save(mon)
     out, code = status(mon, "alpha", capsys)
-    assert out[0][:2] == ["BUSY", "TRAIN"] and code == cli.EXIT_BUSY
+    assert out[0][:2] == ["BUSY", "TRAIN"] and code == config.EXIT_BUSY
 
 
 def test_gpu_full_only_when_every_gpu_is_used(mon, capsys):
@@ -100,26 +109,26 @@ def test_gpu_full_only_when_every_gpu_is_used(mon, capsys):
     out, code = status(mon, "alpha,beta", capsys)
     assert out[0][1] == "IDLE"
     assert out[1][1:] == ["BUSY", "GPU-FULL", "2/2 GPUs used by alice, bob"]
-    assert code == cli.EXIT_BUSY
+    assert code == config.EXIT_BUSY
 
 
 def test_own_claim_beats_gpu_full(mon, capsys):
     mon.results["alpha"] = result(gpus=gpus(2))
     save(mon)
-    cli.do_claim(mon, "alpha", "mine", "me", 12, True, False)
+    claims.do_claim(mon, "alpha", "mine", "me", 12, True, False)
     out, code = status(mon, "alpha", capsys)
     assert out[0][0] == "MINE" and code == 0
 
 
 def test_worst_exit_code_wins(mon, capsys, monkeypatch):
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-bbbb")
-    cli.do_claim(mon, "beta", "theirs", "other", 12, True, False)
+    claims.do_claim(mon, "beta", "theirs", "other", 12, True, False)
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-aaaa")
     mon.results["alpha"] = result("TRAIN", [act()])
     save(mon)
     out, code = status(mon, "alpha,beta", capsys)
     assert [o[1] for o in out] == ["BUSY", "RESERVED"]
-    assert out[1][2] == "CLAIMED" and code == cli.EXIT_CLAIMED
+    assert out[1][2] == "CLAIMED" and code == config.EXIT_CLAIMED
 
 
 # ---------- QUEUED ----------
@@ -128,8 +137,8 @@ def waiter(kind, t, by, owner, host="other"):
 
 
 def test_queue_maps_waiters_to_hosts_in_rank_order(mon, capsys):
-    cli.write_json(
-        cli.WAITERS, {
+    store.write_json(
+        config.WAITERS, {
             "a": waiter("train", 1, "first", "s1"),
             "b": waiter("train", 2, "second", "s2"),
         })
@@ -140,7 +149,7 @@ def test_queue_maps_waiters_to_hosts_in_rank_order(mon, capsys):
 
 
 def test_sim_queue_ignores_train_only_hosts(mon, capsys):
-    cli.write_json(cli.WAITERS, {"a": waiter("sim", 1, "simmer", "s1")})
+    store.write_json(config.WAITERS, {"a": waiter("sim", 1, "simmer", "s1")})
     out, _ = status(mon, "gpu 50,alpha", capsys)
     assert out[0][1] == "IDLE"  # gpu 50 has no sim_rank
     assert out[1][1:3] == ["RESERVED", "QUEUED"]
@@ -148,8 +157,8 @@ def test_sim_queue_ignores_train_only_hosts(mon, capsys):
 
 def test_dead_local_waiter_is_ignored(mon, capsys):
     import socket  # pylint: disable=import-outside-toplevel
-    cli.write_json(
-        cli.WAITERS, {
+    store.write_json(
+        config.WAITERS, {
             "a":
                 dict(kind="train",
                      t=1,
@@ -163,8 +172,8 @@ def test_dead_local_waiter_is_ignored(mon, capsys):
 
 
 def test_waiter_without_owner_from_before_the_change(mon, capsys):
-    cli.write_json(
-        cli.WAITERS,
+    store.write_json(
+        config.WAITERS,
         {"a": dict(kind="train", t=1, by="old-waiter", host="other", pid=1)})
     out, _ = status(mon, "alpha", capsys)
     assert out[0][:2] == ["RESERVED", "QUEUED"]
@@ -174,16 +183,16 @@ def test_wait_records_its_owner(mon, monkeypatch):
     seen = {}
 
     def fake_rank(*_):
-        seen.update(cli.read_json(cli.WAITERS, {}))
+        seen.update(store.read_json(config.WAITERS, {}))
         return ["alpha"], []
 
-    monkeypatch.setattr(cli, "rank_servers", fake_rank)
+    monkeypatch.setattr(claims, "rank_servers", fake_rank)
 
     class A:
         kind, by, claim, hours, timeout, interval = "train", None, "x", 1, 1, 1
 
     assert cli.cmd_wait(mon, mon.cfg, A) == 0
-    assert [w["owner"] for w in seen.values()] == [cli.session_owner()]
+    assert [w["owner"] for w in seen.values()] == [claims.session_owner()]
 
 
 # ---------- EVAL / DATA ----------
@@ -192,7 +201,7 @@ def kind_of(env, cmd, noted=None, rules=None, gpu=False):
                     noted=[(70, noted)] if noted else (),
                     gpus=[(0, "GPU-a", 90, 20000, 24000)] if gpu else (),
                     gpuprocs=[(70, 9000, "GPU-a")] if gpu else ())
-    return cli.analyze(raw, env.load(rules=rules))["status"]
+    return analyze.analyze(raw, env.load(rules=rules))["status"]
 
 
 def test_noted_shell_scripts_are_classified(env):
@@ -224,10 +233,10 @@ def test_eval_progress_and_stall(env):
                     gpus=[(0, "GPU-a", 90, 20000, 24000)],
                     gpuprocs=[(71, 9000, "GPU-a")],
                     logs=[(71, 2460, "", "/e.log", "", "", "", "step 3/50")])
-    a = cli.analyze(raw, env.load())["acts"][0]
+    a = analyze.analyze(raw, env.load())["acts"][0]
     assert a["kind"] == "EVAL" and a["stall"] == "no stdout output for 41m"
     a["progress"] = dict(k=3, n=50, frac=0.06, eta=None)
-    assert cli.progress_text(a).startswith("3/50 (6%)")
+    assert output.progress_text(a).startswith("3/50 (6%)")
 
 
 def test_rules_without_eval_or_data_keys(env):
@@ -236,44 +245,44 @@ def test_rules_without_eval_or_data_keys(env):
     raw = probe_raw(procs=[(72, 1, ME, "me", 900, 95.0, "python eval_x.py")],
                     gpus=[(0, "GPU-a", 90, 20000, 24000)],
                     gpuprocs=[(72, 9000, "GPU-a")])
-    assert cli.analyze(raw, cfg)["status"] == "TRAIN"
+    assert analyze.analyze(raw, cfg)["status"] == "TRAIN"
 
 
 def test_dashboard_knows_every_kind():
     from serverclaim import dashboard  # pylint: disable=import-outside-toplevel
-    for k in cli.KINDS:
+    for k in config.KINDS:
         assert k in dashboard.COLOR and k in dashboard.CSS_CLASS
-        assert k in dashboard.PRIORITY and k in cli.STYLE
+        assert k in dashboard.PRIORITY and k in fmt.STYLE
         css = dashboard.ServerClaimApp.CSS
         assert f".card.{dashboard.CSS_CLASS[k]} " in css
 
 
 def test_every_kind_has_a_stall_limit(env):
     limits = env.load()["rules"]["stall_minutes"]
-    assert all(k in limits for k in cli.KINDS)
+    assert all(k in limits for k in config.KINDS)
 
 
 # ---------- pre-rename compatibility ----------
 def test_setting_prefers_new_name(monkeypatch):
     monkeypatch.setenv("SERVERMON_BY", "old")
-    assert cli.setting("BY") == "old"
+    assert config.setting("BY") == "old"
     monkeypatch.setenv("SERVERCLAIM_BY", "new")
-    assert cli.setting("BY") == "new"
-    assert cli.setting("NOPE", "d") == "d"
+    assert config.setting("BY") == "new"
+    assert config.setting("NOPE", "d") == "d"
 
 
 def test_old_config_and_cache_dirs_are_used_until_new_ones_exist(tmp_path):
-    assert cli._dir(tmp_path).name == "serverclaim"  # pylint: disable=protected-access
+    assert config._dir(tmp_path).name == "serverclaim"  # pylint: disable=protected-access
     (tmp_path / "servermon").mkdir()
-    assert cli._dir(tmp_path).name == "servermon"  # pylint: disable=protected-access
+    assert config._dir(tmp_path).name == "servermon"  # pylint: disable=protected-access
     (tmp_path / "serverclaim").mkdir()
-    assert cli._dir(tmp_path).name == "serverclaim"  # pylint: disable=protected-access
+    assert config._dir(tmp_path).name == "serverclaim"  # pylint: disable=protected-access
 
 
 def test_owner_from_old_variable(monkeypatch):
     monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
     monkeypatch.setenv("SERVERMON_OWNER", "legacy-owner")
-    assert cli.session_owner() == "legacy-owner"
+    assert claims.session_owner() == "legacy-owner"
 
 
 def test_notify_hook_gets_both_variable_names(monkeypatch):
@@ -282,9 +291,9 @@ def test_notify_hook_gets_both_variable_names(monkeypatch):
     class P:
         returncode = 0
 
-    monkeypatch.setattr(cli.subprocess, "run",
+    monkeypatch.setattr(subprocess, "run",
                         lambda cmd, **kw: seen.update(kw["env"]) or P())
-    cli.run_hook({"notify": {"cmd": "true"}}, "hello", {"a": 1})
+    notify.run_hook({"notify": {"cmd": "true"}}, "hello", {"a": 1})
     assert seen["SERVERCLAIM_TEXT"] == seen["SERVERMON_TEXT"] == "hello"
     assert json.loads(seen["SERVERMON_EVENT"]) == {"a": 1}
 
@@ -299,7 +308,7 @@ def test_probe_reads_both_note_variables(env):
                                                          "old note"))
     ]
     try:
-        script = cli.probe_script(env.load()["rules"])
+        script = probe.probe_script(env.load()["rules"])
         out = subprocess.run(["bash", "-c", script],
                              capture_output=True,
                              text=True,
@@ -315,11 +324,11 @@ def test_probe_reads_both_note_variables(env):
 
 
 def test_hook_accepts_the_old_note_variable(env):
-    m = cli.Monitor(env.load())
+    m = monitor.Monitor(env.load())
     for n in m.names:
         m.results[n] = result(state_since=0)
-    cli.write_json(cli.LATEST, dict(t=0, results=m.results))
-    cli.do_claim(m, "beta", "mine", "me", 12, True, False)
+    store.write_json(config.LATEST, dict(t=0, results=m.results))
+    claims.do_claim(m, "beta", "mine", "me", 12, True, False)
     out = conftest_run_hook(
         "ssh me@beta.lab 'SERVERMON_NOTE=x nohup python t.py &'")
     assert out is None
@@ -371,15 +380,15 @@ def test_collector_install_replaces_the_old_timer_and_cron(
 
 
 def test_tests_never_send_desktop_notifications(no_desktop_notifications):
-    assert cli.desktop_notify({}, "x") is None
+    assert notify.desktop_notify({}, "x") is None
     assert no_desktop_notifications == ["x"]
-    assert conftest.real_desktop_notify is not cli.desktop_notify
+    assert conftest.real_desktop_notify is not notify.desktop_notify
 
 
 def test_gpu_full_host_is_not_free_in_tsv(mon):
     mon.results["alpha"] = result(gpus=gpus(2))
-    rows = cli.tsv(mon, ["alpha"]).splitlines()
-    assert dict(zip(cli.TSV_COLS, rows[1].split("\t")))["free"] == "0"
+    rows = output.tsv(mon, ["alpha"]).splitlines()
+    assert dict(zip(output.TSV_COLS, rows[1].split("\t")))["free"] == "0"
 
 
 def test_escape_sequences_in_notes_and_logs_are_dropped(env):
@@ -388,7 +397,7 @@ def test_escape_sequences_in_notes_and_logs_are_dropped(env):
                            "")],
                     logs=[(73, 5, "", "/t.log", "", "", "", "\x1b[2Kstep 3/50")
                          ])
-    a = cli.analyze(raw, env.load())["acts"][0]
+    a = analyze.analyze(raw, env.load())["acts"][0]
     assert "\x1b" not in a["what"] and "\x07" not in a["what"]
     assert a["what"].endswith("note red")
     assert a["progress"]["k"] == 3

@@ -22,6 +22,25 @@ Code follows the [Google Python Style Guide](https://google.github.io/styleguide
 
 The tests cover config loading and modes, rule merging, job classification from probe output, outcome judging, claims and the queue, debounce, stall and ETA, and code drift.
 
+## Code layout
+
+`src/serverclaim/`, in the order data flows:
+
+| Module | What it holds |
+|---|---|
+| `config.py` | Settings, cache paths, job kinds, exit codes, loading `servers.json` / `rules.json` |
+| `probe.py` | The bash probe sent to each host; running it locally or over ssh; parsing its output |
+| `analyze.py` | One probe result → job kinds, progress, ETA, stall, OK / FAIL |
+| `monitor.py` | `Monitor`: collects every host, keeps state, history, events and claim expiry |
+| `store.py` | Cache file I/O: locks, JSON, JSONL (skips corrupt lines) |
+| `notify.py` | Desktop notifications and the `notify.cmd` hook |
+| `claims.py` | Host name matching, claims, the wait queue, picking a host |
+| `output.py`, `fmt.py` | `--brief` / `--tsv` text, durations and widths |
+| `cli.py` | Argument parsing and the `serverclaim` subcommands |
+| `dashboard.py`, `launch.py` | Textual dashboard and the desktop launcher |
+| `mcp.py`, `hook.py` | MCP server and the Claude Code `PreToolUse` hook |
+| `doctor.py`, `install.py` | Setup checks; collector timer / crontab |
+
 ## Limitations in detail
 
 - Advisory only: a session that ignores claims can still start a job on a claimed host.

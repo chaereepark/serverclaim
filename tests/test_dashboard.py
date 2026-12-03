@@ -5,8 +5,11 @@ import re
 from rich import console as rich_console
 
 from conftest import result
-from serverclaim import cli
+from serverclaim import claims
+from serverclaim import config
 from serverclaim import dashboard
+from serverclaim import monitor
+from serverclaim import store
 
 HEADS = ("probe", "claim", "last job", "code", "Activities", "GPUs",
          "GPU processes", "Disks", "Stale processes", "My top processes",
@@ -26,7 +29,7 @@ def layout(mon, name):
 
 
 def test_same_sections_for_busy_idle_and_down(env):
-    mon = cli.Monitor(env.load())
+    mon = monitor.Monitor(env.load())
     mon.results["alpha"] = result(
         "TRAIN",
         [dict(kind="TRAIN", what="x", cmd="train.py", pid=1, since=60)],
@@ -39,16 +42,16 @@ def test_same_sections_for_busy_idle_and_down(env):
     mon.results["box (5090)"] = result()
     mon.history = {n: [] for n in mon.names}
     mon.events = []
-    cli.do_claim(mon,
-                 "beta",
-                 "manual (dashboard)",
-                 "me",
-                 12,
-                 False,
-                 False,
-                 grace=0,
-                 human=True)
-    mon.claims = cli.read_json(cli.CLAIMS, {})
+    claims.do_claim(mon,
+                    "beta",
+                    "manual (dashboard)",
+                    "me",
+                    12,
+                    False,
+                    False,
+                    grace=0,
+                    human=True)
+    mon.claims = store.read_json(config.CLAIMS, {})
     layouts = {n: layout(mon, n) for n in ("alpha", "beta", "gpu 50")}
     assert layouts["alpha"] == list(HEADS)
     assert layouts["beta"] == layouts["alpha"] == layouts["gpu 50"]

@@ -13,7 +13,10 @@ import re
 import shlex
 import sys
 
-from serverclaim import cli
+from serverclaim import claims
+from serverclaim import config
+from serverclaim import monitor
+from serverclaim import output
 
 SSH_OPTS_WITH_ARG = set("bcDEeFIiJLlmOoPpQRSWw")
 LAUNCH = re.compile(
@@ -49,7 +52,7 @@ def targets(cfg, command):
         if not LAUNCH.search(remote):
             continue
         try:
-            names = cli.resolve(cfg, [tgt])
+            names = claims.resolve(cfg, [tgt])
         except SystemExit:
             continue
         for n in names:
@@ -65,20 +68,20 @@ def targets(cfg, command):
 
 def verdict(mon, launches, mode="deny"):
     """Returns the hook's stdout dict, or None to stay silent."""
-    me = cli.session_owner()
+    me = claims.session_owner()
     blocks, notes = [], []
     for name, cmd in launches.items():
         c = mon.claims.get(name)
         r = mon.results.get(name, {})
-        if c and cli.claim_owner(c) != me:
+        if c and claims.claim_owner(c) != me:
             blocks.append(
-                cli.holder_text(name, c) + "." if cli.
+                output.holder_text(name, c) + "." if output.
                 is_human(c) else f"{name} is claimed by {c.get('by')} for"
                 f" \"{c.get('note')}\". Use another host"
                 " (`serverclaim pick sim|train --claim ...`) or"
                 " `serverclaim wait`.")
             continue
-        if r.get("status") in cli.BUSY and not c:
+        if r.get("status") in config.BUSY and not c:
             notes.append(
                 f"{name} is busy ({r['status']}:"
                 f" {', '.join(a['what'] for a in r.get('acts', []))}).")
@@ -111,11 +114,11 @@ def main(stdin=sys.stdin, stdout=sys.stdout, mode="deny"):
         if data.get("tool_name") not in (None, "Bash"):
             return 0
         command = (data.get("tool_input") or {}).get("command") or ""
-        cfg = cli.load_cfg()
+        cfg = config.load_cfg()
         launches = targets(cfg, command)
         if not launches:
             return 0
-        mon = cli.Monitor(cfg)
+        mon = monitor.Monitor(cfg)
         mon.reload()
         out = verdict(mon, launches, mode)
         if out:

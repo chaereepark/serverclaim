@@ -17,7 +17,12 @@ from textual import containers
 from textual import screen
 from textual import widgets
 
-from serverclaim import cli
+from serverclaim import analyze
+from serverclaim import claims
+from serverclaim import config
+from serverclaim import fmt
+from serverclaim import monitor
+from serverclaim import output
 
 COLOR = {
     "IDLE": "#98c379",
@@ -141,7 +146,7 @@ def progress_row(a, bw):
     if frac is not None:
         t.append(bar(frac, max(6, bw // 2), COLOR[a["kind"]]))
         t.append(" ")
-    t.append(cli.progress_text(a) or (p.get("line", "")[:bw] if p else ""),
+    t.append(output.progress_text(a) or (p.get("line", "")[:bw] if p else ""),
              style=DIM)
     return t
 
@@ -155,7 +160,7 @@ def fmt_event(e):
         if e.get("note"):
             t.append(f"  {e['note']}", style=DIM)
         if e["new"] != "claimed":
-            t.append(f"   (held {cli.fmt_dur(e['dur'])})", style=DIM)
+            t.append(f"   (held {fmt.fmt_dur(e['dur'])})", style=DIM)
         return t
     if e["new"] == "STALL":
         t.append(f"{e['old']} stalled", style=BAD)
@@ -170,7 +175,7 @@ def fmt_event(e):
                  "bold green" if e["outcome"] == "OK" else DIM)
         if e.get("outcome") == "FAIL" and e.get("why"):
             t.append(f" {e['why'][:60]}", style=DIM)
-    t.append(f"   (previous lasted {cli.fmt_dur(e['dur'])})", style=DIM)
+    t.append(f"   (previous lasted {fmt.fmt_dur(e['dur'])})", style=DIM)
     return t
 
 
@@ -207,7 +212,7 @@ class ServerCard(widgets.Static, can_focus=True):
 
         head = span(f" {st} ", style=f"bold #1e2127 on {COLOR[st]}")
         if r.get("state_since") and st != "?":
-            head.append(f"  for {cli.fmt_dur(now - r['state_since'])}",
+            head.append(f"  for {fmt.fmt_dur(now - r['state_since'])}",
                         style=DIM)
         if r.get("stale_data"):
             head.append("  ⚠ probe failed, showing last data", style=WARN)
@@ -223,14 +228,14 @@ class ServerCard(widgets.Static, can_focus=True):
             if acts:
                 a = acts[0]
                 t = span("▸ ", style=COLOR[a["kind"]])
-                t.append(cli.memo(a, c), style="bold")
+                t.append(output.memo(a, c), style="bold")
                 t.truncate(w, overflow="ellipsis")
                 lines.append(t)
                 t = span(f"  {a.get('cmd', '')}", style=DIM)
                 t.truncate(w, overflow="ellipsis")
                 lines.append(t)
                 meta = span(
-                    f"  running {cli.fmt_dur(a['since'])} · pid {a['pid']}",
+                    f"  running {fmt.fmt_dur(a['since'])} · pid {a['pid']}",
                     style=DIM)
                 if len(acts) > 1:
                     meta.append(f" · +{len(acts) - 1} more",
@@ -240,7 +245,7 @@ class ServerCard(widgets.Static, can_focus=True):
             else:
                 if c:
                     text, color = "free, but claimed", COLOR["CLAIM"]
-                elif cli.gpu_full(r):
+                elif analyze.gpu_full(r):
                     text, color = "no job of yours, but every GPU is used", WARN
                 else:
                     text, color = "free to use", COLOR["IDLE"]
@@ -252,14 +257,14 @@ class ServerCard(widgets.Static, can_focus=True):
                     t.append(ok or "?",
                              style=BAD if ok == "FAIL" else
                              COLOR["IDLE"] if ok == "OK" else DIM)
-                    t.append(f" {cli.fmt_dur(now - le['t'])} ago", style=DIM)
+                    t.append(f" {fmt.fmt_dur(now - le['t'])} ago", style=DIM)
                     if ok == "FAIL" and le.get("why"):
                         t.append(f" · {le['why']}", style=DIM)
                     t.truncate(w, overflow="ellipsis")
                     lines.append(t)
                 else:
                     lines.append(rich_text.Text(""))
-                cd = cli.code_diff_text(r, 1)
+                cd = output.code_diff_text(r, 1)
                 lines.append(
                     span(f"  ⚠ {cd}", style=WARN) if cd else rich_text.Text(""))
                 if cd:
@@ -267,7 +272,7 @@ class ServerCard(widgets.Static, can_focus=True):
         if c:
             t = span("🔒 ", style=COLOR["CLAIM"])
             t.append(f"{c['by']}: {c['note']}", style=COLOR["CLAIM"])
-            t.append(f"  ({cli.fmt_dur(now - c['t'])} ago)", style=DIM)
+            t.append(f"  ({fmt.fmt_dur(now - c['t'])} ago)", style=DIM)
             t.truncate(w, overflow="ellipsis")
             lines.append(t)
         else:
@@ -304,7 +309,7 @@ class ServerCard(widgets.Static, can_focus=True):
                 lines.append(t)
             else:
                 lines.append(span("GPU  -", style=DIM))
-            low = {d["mount"] for d in cli.low_disks(r)}
+            low = {d["mount"] for d in analyze.low_disks(r)}
             t = span("DISK ", style="bold")
             for d in r.get("disks", []):
                 t.append(f"{d['mount']} ", style=DIM)
@@ -356,7 +361,7 @@ class DetailScreen(screen.ModalScreen):
         h = span(f" {name} ", style="bold")
         h.append(f" {st} ", style=f"bold #1e2127 on {COLOR[st]}")
         if r.get("state_since"):
-            h.append(f"  for {cli.fmt_dur(time.time() - r['state_since'])}",
+            h.append(f"  for {fmt.fmt_dur(time.time() - r['state_since'])}",
                      style=DIM)
         u, k = self.mon.utilization(name)
         if u is not None:
@@ -384,21 +389,21 @@ class DetailScreen(screen.ModalScreen):
             auto = (", auto-release when the job ends"
                     if c.get("auto", True) else "")
             who = (f"held by hand by {c['by']}"
-                   if cli.is_human(c) else f"claimed by {c['by']}")
+                   if output.is_human(c) else f"claimed by {c['by']}")
             out.append(
                 field(
                     "claim", f"{who}: {c['note']}"
-                    f"  ({cli.fmt_dur(time.time() - c['t'])} ago, "
-                    f"expires in {cli.fmt_dur(c['expires'] - time.time())}"
+                    f"  ({fmt.fmt_dur(time.time() - c['t'])} ago, "
+                    f"expires in {fmt.fmt_dur(c['expires'] - time.time())}"
                     f"{auto})", COLOR["CLAIM"]))
         else:
             out.append(field("claim", ""))
         le = r.get("last_end")
         out.append(
             field("last job",
-                  cli.last_end_text(le).removeprefix("last job "), BAD if
+                  output.last_end_text(le).removeprefix("last job "), BAD if
                   (le or {}).get("outcome") == "FAIL" else ""))
-        out.append(field("code", cli.code_diff_text(r), WARN))
+        out.append(field("code", output.code_diff_text(r), WARN))
 
         def table(title, *cols):
             t = rich_table.Table(title=title,
@@ -423,16 +428,17 @@ class DetailScreen(screen.ModalScreen):
                   "progress")
         for i, a in enumerate(r.get("acts", [])):
             t.add_row(span(a["kind"], style=COLOR.get(a["kind"], "")),
-                      str(a["pid"]), cli.fmt_dur(a["since"]),
-                      span(cli.memo(a, c if i == 0 else None), style="bold"),
-                      span(a.get("cmd", ""), style=DIM), cli.progress_text(a))
+                      str(a["pid"]), fmt.fmt_dur(a["since"]),
+                      span(output.memo(a, c if i == 0 else None), style="bold"),
+                      span(a.get("cmd", ""), style=DIM),
+                      output.progress_text(a))
         section(t, "no job running")
         for a in r.get("acts", []):
             if a.get("log"):
                 p = a.get("progress") or {}
                 out.append(
                     span(f"  {a['kind']} log: {a['log']}", style=DIM).append(
-                        f"  (last write {cli.fmt_dur(a.get('out_age'))}"
+                        f"  (last write {fmt.fmt_dur(a.get('out_age'))}"
                         " ago)",
                         style=DIM))
                 if p.get("line"):
@@ -460,7 +466,7 @@ class DetailScreen(screen.ModalScreen):
         section(t, "none")
 
         t = table("\nDisks", "mount", "free", "size", "")
-        low = {d["mount"] for d in cli.low_disks(r)}
+        low = {d["mount"] for d in analyze.low_disks(r)}
         for d in r.get("disks", []):
             t.add_row(
                 d["mount"],
@@ -471,7 +477,7 @@ class DetailScreen(screen.ModalScreen):
         t = table(f"\nStale processes (zombies: {r.get('zombies', 0)})", "pid",
                   "age", "why", "command")
         for s in r.get("stale", []):
-            t.add_row(str(s["pid"]), cli.fmt_dur(s["etimes"]),
+            t.add_row(str(s["pid"]), fmt.fmt_dur(s["etimes"]),
                       span(s["why"], style=WARN), s["args"])
         section(t, "none")
 
@@ -479,7 +485,7 @@ class DetailScreen(screen.ModalScreen):
                   "command")
         for p in r.get("top", []):
             t.add_row(str(p["pid"]), f"{p['cpu']:.0f}",
-                      cli.fmt_dur(p["etimes"]), p["args"])
+                      fmt.fmt_dur(p["etimes"]), p["args"])
         section(t, "nothing above 1% CPU")
 
         out.append(span("\nTimeline (12h)", style="bold"))
@@ -487,7 +493,7 @@ class DetailScreen(screen.ModalScreen):
         out.append(span("12h ", style=DIM).append(tl).append(" now", style=DIM))
         out.append(span("cpu ", style=DIM).append(sp))
         legend = span("    ")
-        for k in ("IDLE", *cli.KINDS, "DOWN"):
+        for k in ("IDLE", *config.KINDS, "DOWN"):
             legend.append("▆ ", style=COLOR[k]).append(k + "  ", style=DIM)
         out.append(legend)
 
@@ -546,7 +552,7 @@ class ServerClaimApp(textual_app.App):
         self.cfg = cfg
         self.interval = cfg.get("interval_sec", 60)
         self.window = WINDOWS[1]
-        self.mon = cli.Monitor(cfg)
+        self.mon = monitor.Monitor(cfg)
         self.cards = {}
         self.cols = 3
         self.self_collect = False
@@ -621,7 +627,7 @@ class ServerClaimApp(textual_app.App):
         counts = {}
         for r in res.values():
             counts[r["status"]] = counts.get(r["status"], 0) + 1
-        for k in ("IDLE", *cli.KINDS, "SIM+TRAIN", "DOWN"):
+        for k in ("IDLE", *config.KINDS, "SIM+TRAIN", "DOWN"):
             if counts.get(k):
                 t.append(f" {k} {counts[k]} ",
                          style=f"bold #1e2127 on {COLOR[k]}")
@@ -661,18 +667,18 @@ class ServerClaimApp(textual_app.App):
         if not name:
             return
         if name in self.mon.claims:
-            cli.do_release(name)
+            claims.do_release(name)
             self.notify(f"released {name}")
         else:
-            code, msgs = cli.do_claim(self.mon,
-                                      name,
-                                      "manual (dashboard)",
-                                      cli.default_by(),
-                                      12,
-                                      False,
-                                      False,
-                                      grace=0,
-                                      human=True)
+            code, msgs = claims.do_claim(self.mon,
+                                         name,
+                                         "manual (dashboard)",
+                                         claims.default_by(),
+                                         12,
+                                         False,
+                                         False,
+                                         grace=0,
+                                         human=True)
             ok, msg = code == 0, "; ".join(msgs)
             self.notify(msg, severity="information" if ok else "warning")
         self.mon.reload()

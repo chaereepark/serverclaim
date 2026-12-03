@@ -1,13 +1,13 @@
 """analyze(): job classification, progress, stall and outcome rules."""
 import conftest
-from serverclaim import cli
+from serverclaim import analyze
 
 ME = 1000
 
 
 def test_idle_host(env):
     cfg = env.load()
-    r = cli.analyze(
+    r = analyze.analyze(
         conftest.probe_raw(procs=[(1, 0, 0, "root", 9999, 0.0, "/sbin/init")]),
         cfg)
     assert r["status"] == "IDLE" and not r["acts"]
@@ -24,7 +24,7 @@ def test_train_job_with_note_progress_and_eta(env):
         envs=[(100, "PPO ablation sigma 0.05", "")],
         logs=[(100, 5, "", "/runs/ppo.log", "", "", "",
                "step 300/1200 loss=0.1")])
-    r = cli.analyze(raw, cfg)
+    r = analyze.analyze(raw, cfg)
     assert r["status"] == "TRAIN"
     assert len(r["acts"]) == 1
     a = r["acts"][0]
@@ -43,37 +43,39 @@ def test_unmatched_gpu_python_counts_as_training(env):
                                      "python finetune_model.py")],
                              gpus=[(0, "GPU-a", 90, 20000, 24000)],
                              gpuprocs=[(200, 18000, "GPU-a")])
-    r = cli.analyze(raw, cfg)
+    r = analyze.analyze(raw, cfg)
     assert r["status"] == "TRAIN" and r["my_gpu_mem"] == 18000
 
 
 def test_other_users_job_only_counts_in_team_mode(env, tmp_path):
     procs = [(300, 1, 1001, "alice", 100, 90.0, "python train_big.py")]
     cfg = env.load()
-    assert cli.analyze(conftest.probe_raw(procs=procs), cfg)["status"] == "IDLE"
+    assert analyze.analyze(conftest.probe_raw(procs=procs),
+                           cfg)["status"] == "IDLE"
     cfg = env.load(mode="team",
                    team={
                        "cache_dir": str(tmp_path / "s"),
                        "users": ["alice"]
                    })
-    r = cli.analyze(conftest.probe_raw(procs=procs), cfg)
+    r = analyze.analyze(conftest.probe_raw(procs=procs), cfg)
     assert r["status"] == "TRAIN" and r["acts"][0]["user"] == "alice"
     cfg = env.load(mode="team",
                    team={
                        "cache_dir": str(tmp_path / "s"),
                        "users": ["bob"]
                    })
-    assert cli.analyze(conftest.probe_raw(procs=procs), cfg)["status"] == "IDLE"
+    assert analyze.analyze(conftest.probe_raw(procs=procs),
+                           cfg)["status"] == "IDLE"
 
 
 def test_root_simulator_needs_sim_count_root(env):
     procs = [(400, 1, 0, "root", 300, 80.0, "gzserver hospital.world")]
-    assert cli.analyze(conftest.probe_raw(procs=procs),
-                       env.load())["status"] == "IDLE"
-    r = cli.analyze(conftest.probe_raw(procs=procs),
-                    env.load(rules={"detect": {
-                        "sim_count_root": True
-                    }}))
+    assert analyze.analyze(conftest.probe_raw(procs=procs),
+                           env.load())["status"] == "IDLE"
+    r = analyze.analyze(conftest.probe_raw(procs=procs),
+                        env.load(rules={"detect": {
+                            "sim_count_root": True
+                        }}))
     assert r["status"] == "SIM" and "hospital" in r["acts"][0]["what"]
 
 
@@ -87,7 +89,7 @@ def test_sim_runner_progress_batch_and_heartbeat_stall(env):
         logs=[(500, 30, "3600", "/tmp/run7.log", "abcdef123456", 900,
                "EVENT EXPLORE elapsed=1500", "EVENT EXPLORE elapsed=1500"),
               (490, 40, "", "/home/me/q.log", "", "", "", "starting run 7/12")])
-    r = cli.analyze(raw, cfg)
+    r = analyze.analyze(raw, cfg)
     assert len(r["acts"]) == 1
     a = r["acts"][0]
     assert r["status"] == "SIM"
@@ -101,10 +103,11 @@ def test_sim_runner_progress_batch_and_heartbeat_stall(env):
 def test_build_only_when_nothing_else_runs(env):
     cfg = env.load()
     build = (600, 1, ME, "me", 100, 50.0, "bazel build //nav:all")
-    assert cli.analyze(conftest.probe_raw(procs=[build]),
-                       cfg)["status"] == "BUILD"
+    assert analyze.analyze(conftest.probe_raw(procs=[build]),
+                           cfg)["status"] == "BUILD"
     both = [build, (601, 1, ME, "me", 100, 90.0, "python train_x.py")]
-    assert cli.analyze(conftest.probe_raw(procs=both), cfg)["status"] == "TRAIN"
+    assert analyze.analyze(conftest.probe_raw(procs=both),
+                           cfg)["status"] == "TRAIN"
 
 
 def test_stdout_stall_for_training(env):
@@ -113,15 +116,15 @@ def test_stdout_stall_for_training(env):
                                      "python train_x.py")],
                              logs=[(700, 2460, "", "/r.log", "", "", "",
                                     "epoch 3/50")])
-    assert cli.analyze(raw,
-                       cfg)["acts"][0]["stall"] == "no stdout output for 41m"
+    assert analyze.analyze(
+        raw, cfg)["acts"][0]["stall"] == "no stdout output for 41m"
 
 
 def test_stale_script_flagged(env):
     cfg = env.load()
     raw = conftest.probe_raw(procs=[(800, 1, ME, "me", 30 * 3600, 0.0,
                                      "python old_eval.py")])
-    r = cli.analyze(raw, cfg)
+    r = analyze.analyze(raw, cfg)
     assert [s["pid"] for s in r["stale"]] == [800]
 
 
@@ -135,13 +138,13 @@ def test_judge_last_match_wins():
             "ok": ["EVENT PASS", "(?i)\\btraining complete\\b"]
         }
     }
-    assert cli.judge(
+    assert analyze.judge(
         "step 3/20\nTraceback (most recent call last):\nRuntimeError: boom",
         rules) == ("FAIL", "RuntimeError: boom")
-    assert cli.judge("EVENT FAIL x\nEVENT PASS elapsed=3", rules)[0] == "OK"
-    assert cli.judge("Training complete!", rules)[0] == "OK"
-    assert cli.judge("EVENT PASS\nKilled", rules)[0] == "FAIL"
-    assert cli.judge("nothing useful", rules) == ("?", None)
+    assert analyze.judge("EVENT FAIL x\nEVENT PASS elapsed=3", rules)[0] == "OK"
+    assert analyze.judge("Training complete!", rules)[0] == "OK"
+    assert analyze.judge("EVENT PASS\nKilled", rules)[0] == "FAIL"
+    assert analyze.judge("nothing useful", rules) == ("?", None)
 
 
 def test_eval_and_data_jobs(env):
@@ -152,7 +155,7 @@ def test_eval_and_data_jobs(env):
                                  gpus=[(0, "GPU-a", 90, 20000,
                                         24000)] if gpu else (),
                                  gpuprocs=[(70, 9000, "GPU-a")] if gpu else ())
-        return cli.analyze(raw, cfg)["status"]
+        return analyze.analyze(raw, cfg)["status"]
 
     assert kind("python eval_policy.py --ckpt last") == "EVAL"
     assert kind("python -m pytest tests") == "EVAL"
@@ -168,5 +171,5 @@ def test_status_prefers_training_over_other_kinds(env):
     procs = [(80, 1, ME, "me", 900, 95.0, "python train_x.py"),
              (81, 1, ME, "me", 900, 95.0, "python preprocess.py"),
              (82, 1, ME, "me", 100, 50.0, "/usr/bin/gzserver w.world")]
-    assert cli.analyze(conftest.probe_raw(procs=procs),
-                       cfg)["status"] == "TRAIN"
+    assert analyze.analyze(conftest.probe_raw(procs=procs),
+                           cfg)["status"] == "TRAIN"

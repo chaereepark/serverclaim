@@ -25,8 +25,8 @@ STEPS = [
      2.2),
     (["right"], "Arrow keys move between servers", 0.9),
     (["enter"], "Enter: details of the running job, its progress and log", 2.4),
-    (["escape", "right"], "gpu-2: last job FAILED; others now fill its GPUs",
-     1.4),
+    (["escape",
+      "right"], "gpu-2: last job FAILED; others now fill its GPUs", 1.4),
     (["enter"], "The failed job's error line, read from its log", 2.2),
     (["escape", "right", "right"], "sim-2 is free", 0.9),
     (["c"], "c: hold a host by hand; agent sessions are told to ask you", 2.0),
@@ -34,10 +34,10 @@ STEPS = [
 ]
 
 
-async def shoot(cli, out):
+async def shoot(out):
     """Drives the dashboard and saves one SVG per step into `out`."""
     from serverclaim import dashboard as dash  # pylint: disable=import-outside-toplevel
-    app = dash.ServerClaimApp(cli.load_cfg())
+    app = dash.ServerClaimApp(dash.config.load_cfg())
     async with app.run_test(size=(156, 50)) as pilot:
         await pilot.pause(2)
         list(app.cards.values())[0].focus()
@@ -99,10 +99,10 @@ def to_gif(pngs, gif, height):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        cli = render_docs.setup(tmp)
+        render_docs.setup(tmp)
         out = pathlib.Path(tmp) / "frames"
         out.mkdir()
-        asyncio.run(shoot(cli, out))
+        asyncio.run(shoot(out))
         pngs, height = [], 0
         for svg in sorted(out.glob("*.svg")):
             png = svg.with_suffix(".png")

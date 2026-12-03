@@ -4,16 +4,17 @@ import time
 
 import pytest
 
-from serverclaim import cli
+from serverclaim import config
+from serverclaim import notify
 
-real_desktop_notify = cli.desktop_notify
+real_desktop_notify = notify.desktop_notify
 
 
 @pytest.fixture(autouse=True)
 def no_desktop_notifications(monkeypatch):
     """Keeps tests from popping real notify-send notifications."""
     sent = []
-    monkeypatch.setattr(cli,
+    monkeypatch.setattr(notify,
                         "desktop_notify",
                         lambda rules, text, event=None: sent.append(text))
     return sent
@@ -33,15 +34,15 @@ def env(tmp_path, monkeypatch):
     for k in ("SERVERMON_CONFIG", "SERVERMON_CACHE", "SERVERMON_OWNER",
               "SERVERMON_BY"):
         monkeypatch.delenv(k, raising=False)
-    monkeypatch.setattr(cli, "CONF_DIR", conf)
+    monkeypatch.setattr(config, "CONF_DIR", conf)
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-aaaa")
     for k in ("SERVERCLAIM_OWNER", "SERVERCLAIM_BY", "TMUX"):
         monkeypatch.delenv(k, raising=False)
-    cli.use_cache(tmp_path / "cache")
-    cli.TEAM = None
+    config.use_cache(tmp_path / "cache")
+    config.TEAM = None
 
     class Env:
-        """Writes test configs and loads them through cli.load_cfg."""
+        """Writes test configs and loads them through config.load_cfg."""
         path = tmp_path
 
         def load(self, servers=None, rules=None, **top):
@@ -68,10 +69,10 @@ def env(tmp_path, monkeypatch):
             if rules is not None:
                 (conf / "rules.json").write_text(json.dumps(rules),
                                                  encoding="utf-8")
-            return cli.load_cfg()
+            return config.load_cfg()
 
     yield Env()
-    cli.TEAM = None
+    config.TEAM = None
 
 
 def probe_raw(procs=(),

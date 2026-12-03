@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from serverclaim import cli
+from serverclaim import probe
 
 LOG_TAIL = 'echo "EVENT start"; printf "half\\tdone\\r\\n"; echo; exec sleep 30'
 
@@ -44,7 +44,7 @@ def test_probe_reads_notes_cap_and_log_tail(env, jobs):
     old = jobs("old.log", SERVERMON_NOTE="old name\tnote", HARD_CAP_S="900")
     new = jobs("new.log", SERVERCLAIM_NOTE="x" * 200)
     time.sleep(0.3)  # let the logs be written
-    sec = cli.parse(cli.run_probe(None, cfg["rules"]))
+    sec = probe.parse(probe.run_probe(None, cfg["rules"]))
     assert _rows(sec, "NOTED", old) == [[str(old), "old namenote"]]
     assert _rows(sec, "NOTED", new) == [[str(new), "x" * 120]]
     (log,) = _rows(sec, "LOGS", old)

@@ -6,8 +6,11 @@ import shutil
 import subprocess
 import time
 
-from serverclaim import cli
+from serverclaim import config
+from serverclaim import fmt
 from serverclaim import install
+from serverclaim import probe
+from serverclaim import store
 
 HOST_CHECK = r"""
 echo @@OK
@@ -22,7 +25,7 @@ def check_host(s, timeout=20):
     """Returns (level, detail) for one host: reachable, pgrep, GPUs."""
     t0 = time.time()
     try:
-        p = cli.run_script(s.get("host"), HOST_CHECK, timeout)
+        p = probe.run_script(s.get("host"), HOST_CHECK, timeout)
     except subprocess.TimeoutExpired:
         return FAIL, f"no answer in {timeout}s"
     except OSError as e:
@@ -61,15 +64,16 @@ def checks(cfg, path):
                                   " Fix: serverclaim collector install")
     else:
         yield OK, "collector", "; ".join(col)
-    latest = cli.read_json(cli.LATEST, {})
+    latest = store.read_json(config.LATEST, {})
     age = time.time() - latest.get("t", 0)
     if not latest:
-        yield WARN, "cache", f"empty ({cli.CACHE}); run serverclaim --collect"
+        yield (WARN, "cache",
+               f"empty ({config.CACHE}); run serverclaim --collect")
     elif age > 180 and not col[0].startswith("no collector"):
-        yield WARN, "cache", (f"last probe {cli.fmt_dur(age)} ago; is the"
+        yield WARN, "cache", (f"last probe {fmt.fmt_dur(age)} ago; is the"
                               " collector running?")
     else:
-        yield OK, "cache", f"last probe {cli.fmt_dur(age)} ago ({cli.CACHE})"
+        yield OK, "cache", f"last probe {fmt.fmt_dur(age)} ago ({config.CACHE})"
     if cfg["rules"].get("notify", {}).get("desktop"):
         bus = os.environ.get("DBUS_SESSION_BUS_ADDRESS") or os.path.exists(
             f"/run/user/{os.getuid()}/bus")
@@ -91,12 +95,12 @@ def checks(cfg, path):
 def main(argv):
     """Prints one row per check; exit 1 when anything failed."""
     as_json = "--json" in argv
-    path = cli.find_config()
+    path = config.find_config()
     if not path or not os.path.exists(path):
         print(f"{FAIL:<5} config  none found. Fix: serverclaim init"
               " --from-ssh-config")
         return 1
-    cfg = cli.load_cfg()
+    cfg = config.load_cfg()
     rows = list(checks(cfg, path))
     if as_json:
         print(

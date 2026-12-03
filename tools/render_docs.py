@@ -33,7 +33,8 @@ def setup(tmp):
         check=True)
     # Imported after the environment above is set.
     from serverclaim import cli  # pylint: disable=import-outside-toplevel
-    cli.use_cache(cache)
+    from serverclaim import config  # pylint: disable=import-outside-toplevel
+    config.use_cache(cache)
     return cli
 
 
@@ -52,11 +53,11 @@ def run(cli, argv):
     return buf.getvalue().rstrip("\n").splitlines(), code
 
 
-async def dashboard(cli):
+async def dashboard():
     """Saves a screenshot of the dashboard as docs/dashboard.svg."""
     # Imported after setup() pointed serverclaim at the demo cache.
     from serverclaim import dashboard as dash  # pylint: disable=import-outside-toplevel
-    app = dash.ServerClaimApp(cli.load_cfg())
+    app = dash.ServerClaimApp(dash.config.load_cfg())
     async with app.run_test(size=(156, 50)) as pilot:
         await pilot.pause(2)
         app.save_screenshot("dashboard.svg", str(DOCS))
@@ -182,7 +183,7 @@ def main():
     DOCS.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         cli = setup(tmp)
-        asyncio.run(dashboard(cli))
+        asyncio.run(dashboard())
         (DOCS / "demo.svg").write_text(demo_svg(scene_lines(cli)),
                                        encoding="utf-8")
     print("wrote", DOCS / "dashboard.svg", DOCS / "demo.svg")
