@@ -7,7 +7,17 @@ import subprocess
 
 from serverclaim import fmt
 
-ICON = pathlib.Path(__file__).resolve().parent / "icons" / "serverclaim.svg"
+ICONS = pathlib.Path(__file__).resolve().parent / "icons"
+# notification icon per result; the app icon for anything else
+ICON_FOR = {"OK": "ok", "FAIL": "fail", "STALL": "stall"}
+
+
+def icon_for(event):
+    """Path of the notification icon: the mascot's look for this result."""
+    head = headline(event)
+    name = "claim" if head.startswith("claim") else ICON_FOR.get(
+        head, "serverclaim")
+    return str(ICONS / f"{name}.svg")
 
 
 # ---------- notifications ----------
@@ -67,8 +77,8 @@ def desktop_notify(rules, text, event=None):
         # and queues every later notification behind it
         p = subprocess.run([
             "notify-send", "-a", "serverclaim", "-i",
-            str(ICON), "-u", "normal", f"{title} · {what}" if what else title,
-            body
+            icon_for(event), "-u", "normal",
+            f"{title} · {what}" if what else title, body
         ],
                            env=env,
                            timeout=10,

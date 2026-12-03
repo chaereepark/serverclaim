@@ -1,5 +1,6 @@
 """Notification titles, the dashboard's waiting line, doctor's summary."""
 import asyncio
+import pathlib
 
 import pytest
 
@@ -28,7 +29,30 @@ from serverclaim import notify
 ])
 def test_notification_headline(event, head):
     assert notify.headline(event) == head
-    assert notify.ICON.exists()
+
+
+@pytest.mark.parametrize("event, icon", [
+    ({
+        "outcome": "OK"
+    }, "ok"),
+    ({
+        "outcome": "FAIL"
+    }, "fail"),
+    ({
+        "outcome": "?"
+    }, "serverclaim"),
+    ({
+        "new": "STALL"
+    }, "stall"),
+    ({
+        "old": "CLAIM",
+        "new": "unused"
+    }, "claim"),
+    (None, "serverclaim"),
+])
+def test_notification_icon(event, icon):
+    path = pathlib.Path(notify.icon_for(event))
+    assert path.name == f"{icon}.svg" and path.exists()
 
 
 def test_doctor_summary():
