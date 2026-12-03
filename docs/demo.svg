@@ -4,7 +4,7 @@
 <circle cx="24" cy="20" r="6" fill="#e06c75"/><circle cx="44" cy="20" r="6" fill="#e5c07b"/><circle cx="64" cy="20" r="6" fill="#98c379"/>
 <text x="500.0" y="24" fill="#7f848e" text-anchor="middle" style="opacity:1">serverclaim (demo hosts)</text>
 <text id="l1" x="22" y="56" fill="#d7dae0"><tspan fill="#c678dd">$</tspan> serverclaim --brief --short</text>
-<text id="l2" x="22" y="75" fill="#7f848e">checked 14:47:08 (2s ago, cached)</text>
+<text id="l2" x="22" y="75" fill="#7f848e">checked 14:50:28 (2s ago, cached)</text>
 <text id="l3" x="22" y="94" fill="#7f848e">idle: gpu-2, sim-2 | busy: workstation(TRAIN), gpu-1(TRAIN), sim-1(SIM) | claimed: sim-3 | waiting: 1 train</text>
 <text id="l4" x="22" y="113" fill="#d7dae0">workstation  TRAIN      2h00m  TRAIN &quot;PPO reward ablation, sigma=0.05&quot; [1340/2000 (67%) ETA ~58m]</text>
 <text id="l5" x="22" y="132" fill="#e06c75">gpu-1        TRAIN      9h00m  TRAIN &quot;detector fine-tune, 8xGPU, lr 2e-4&quot; [31/50 (62%) ETA ~5h30m, STALL: no stdout output for 41m]</text>
