@@ -3,6 +3,6 @@
   "version": "0.3.0",
   "description": "Share GPU / simulation servers between Claude Code sessions: status, claims, wait queue, job outcomes. Needs the serverclaim CLI on PATH.",
   "author": {"name": "chaereepark"},
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": ["gpu", "servers", "scheduling", "agents"]
 }

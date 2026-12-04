@@ -38,5 +38,5 @@ If you change what the dashboard or the CLI shows, regenerate the images from th
 - Keep it working with nothing installed on the servers: ssh, bash, `ps` and `nvidia-smi` only.
 - Never put real host names, IPs, user names or log contents in tests, docs or images.
 
-By contributing you agree that your work is released under the [MIT License](LICENSE) and that you
+By contributing you agree that your work is released under the [Apache License 2.0](LICENSE) and that you
 follow the [Code of Conduct](CODE_OF_CONDUCT.md).

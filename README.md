@@ -6,7 +6,7 @@
 
 [![release](https://img.shields.io/github/v/release/chaereepark/serverclaim?color=61afef)](https://github.com/chaereepark/serverclaim/releases)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![platform](https://img.shields.io/badge/platform-linux-informational)
 ![servers](https://img.shields.io/badge/server%20side-ssh%20%2B%20bash%20only-success)
 
@@ -167,7 +167,7 @@ The servers must be Linux. The machine running serverclaim is tested on Linux on
 
 Dashboard layout inspired by [all-smi](https://github.com/cccvu/all-smi) and [nvitop-cluster](https://github.com/Micuks/nvitop-cluster). Built with [Textual](https://github.com/Textualize/textual) and [Rich](https://github.com/Textualize/rich).
 
-[MIT](LICENSE) © chaereepark
+[Apache-2.0](LICENSE) © chaereepark
 
 <div align="center">
 
