@@ -1,9 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - License changed from MIT to Apache-2.0.
-
 - Notifications show the mascot coloured by result (OK, FAIL, stall, released claim), with
   "<host> · <result>" as the title, at normal urgency. The dashboard shows "probing N servers…"
   until the first probe arrives; `serverclaim doctor` ends with a one-line summary in a terminal.
